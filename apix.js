@@ -4,6 +4,12 @@ const colors = {blue:['Синий','#1845c9'], navy:['Тёмно-синий','#2
 const kit = {jersey:'blue',shorts:'blue',socks:'blue'};
 let active = 'jersey', attached = false, crestURL = '', crestVersion = 0;
 const form = $('#request');
+const productId=new URLSearchParams(location.search).get('product');
+const productName=document.getElementById('item-'+productId)?.querySelector('h3')?.textContent;
+if(productName){
+  $('#requested-product').textContent='К расчёту: '+productName;
+  $('#requested-product').hidden=false;
+}
 const productURL = key => 'assets/'+key+(kit[key] === 'blue' ? '' : '-'+kit[key])+'.png';
 function button(label,action){
   const element=document.createElement('button');
@@ -71,9 +77,10 @@ function clearSearch(){ $('#findkit').value=''; search(); }
 $('#clear-search').onclick=$('.catbtn').onclick=clearSearch;
 document.querySelectorAll('.foot-nav a[href^="#item-"]').forEach(link=>link.addEventListener('click',clearSearch));
 form.oninput=()=>$('#draft').textContent='';
-form.onsubmit=e=>{e.preventDefault();const f=form.elements;$('#draft').textContent=['Демонстрационный черновик. Отправка менеджеру пока не подключена.',f.team.value+' · '+f.contact.value,'Игроков: '+f.count.value,attached?$('#selection-summary').textContent:'',attached&&crestURL?'С эмблемой команды':'',f.match.value?'К дате: '+f.match.value:'',f.layout.files[0]?'Макет: '+f.layout.files[0].name:''].filter(Boolean).join('\n')};
-let frame=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+form.onsubmit=e=>{e.preventDefault();const f=form.elements;$('#draft').textContent=['Демонстрационный черновик. Отправка менеджеру пока не подключена.',productName?'Экипировка: '+productName:'',f.team.value+' · '+f.contact.value,'Игроков: '+f.count.value,attached?$('#selection-summary').textContent:'',attached&&crestURL?'С эмблемой команды':'',f.match.value?'К дате: '+f.match.value:'',f.layout.files[0]?'Макет: '+f.layout.files[0].name:''].filter(Boolean).join('\n')};
+let frame=0;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function next(){frame=1-frame;$('#campaign-photo').src=frame?'assets/huddle.jpg':'assets/match.jpg';$('#campaign-photo').alt=frame?'Командный круг на футбольном поле':'Футболист в синей форме ведёт мяч на мокром поле';$('#frame').textContent=frame?'02 / 02':'01 / 02'}
-function pauseLabel(){$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'Продолжить показ':'Остановить показ')}
-$('#rotate').onclick=next;$('#pause').onclick=()=>{paused=!paused;pauseLabel()};setInterval(()=>{if(!paused&&!document.hidden&&$('.hero').getBoundingClientRect().bottom>100)next()},6000);
-render();pauseLabel();
+$('#rotate').onclick=next;
+setInterval(()=>{if(!reducedMotion.matches&&!document.hidden&&$('.hero').getBoundingClientRect().bottom>100)next()},6000);
+render();
