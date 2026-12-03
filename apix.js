@@ -1,8 +1,8 @@
 const $ = selector => document.querySelector(selector);
-const parts = {jersey:'Майка', shorts:'Шорты', socks:'Гетры'};
-const colors = {blue:['Синий','#1845c9'], navy:['Тёмно-синий','#233952'], red:['Красный','#b52235'], white:['Белый','#eff2f5']};
-const kit = {jersey:'blue',shorts:'blue',socks:'blue'};
-let active = 'jersey', attached = false, crestURL = '', crestVersion = 0;
+const parts = {jersey:'Майка', shorts:'Шорты', socks:'Гетры', jacket:'Олимпийка'};
+const colors = {navy:['Тёмно-синий','#1e3156'],blue:['Синий','#124bcc'],red:['Красный','#c12332'],wine:['Бордовый','#852a46'],green:['Зелёный','#197442'],black:['Чёрный','#171b20'],white:['Белый','#eef0f4']};
+const kit = {jersey:'blue',shorts:'navy',socks:'blue',jacket:'navy'};
+let active='jacket', jacketOn=true, attached=false, crestURL='', crestVersion=0;
 const form = $('#request');
 const productId=new URLSearchParams(location.search).get('product');
 const productName=document.getElementById('item-'+productId)?.querySelector('h3')?.textContent;
@@ -10,51 +10,74 @@ if(productName){
   $('#requested-product').textContent='К расчёту: '+productName;
   $('#requested-product').hidden=false;
 }
-const productURL = key => 'assets/'+key+(kit[key] === 'blue' ? '' : '-'+kit[key])+'.png';
 function button(label,action){
   const element=document.createElement('button');
   element.type='button';element.textContent=label;element.onclick=action;return element;
 }
 function render(){
   for(const key of Object.keys(parts)){
-    const selected = key===active;
-    $('#parts [data-part="'+key+'"]').setAttribute('aria-pressed',selected);
-    const garment=$('#outfit [data-part="'+key+'"]');
-    garment.firstChild.src=productURL(key);
-    garment.setAttribute('aria-pressed',selected);
+    const tab=$('#parts [data-part="'+key+'"]');
+    tab.setAttribute('aria-pressed',String(key===active));
+    tab.classList.toggle('omitted',key==='jacket'&&!jacketOn);
   }
-  for(const swatch of $('#colors').children) swatch.setAttribute('aria-pressed',swatch.dataset.color===kit[active]);
-  $('#chosen').textContent=parts[active]+' · '+colors[kit[active]][0];
+  for(const layer of document.querySelectorAll('[data-layer]')){
+    const name=layer.dataset.layer, key=name==='bare'?'jersey':name;
+    const visible=name==='bare'?!jacketOn:(name==='jersey'||name==='jacket')?jacketOn:true;
+    layer.style.display=visible?'':'none';
+    layer.classList.toggle('selected',key===active);
+    const img=layer.querySelector('.fabric');
+    const url='assets/fitting/'+name+'-'+kit[key]+'.png';
+    if(img.getAttribute('href')!==url)img.setAttribute('href',url);
+  }
+  $('#active-title').textContent=parts[active];
+  for(const swatch of $('#colors').children)swatch.setAttribute('aria-pressed',String(swatch.dataset.color===kit[active]));
+  $('#jacket-toggle').textContent=jacketOn?'Снять олимпийку':'Добавить олимпийку';
+  $('#jacket-toggle').hidden=active!=='jacket';
+  const pointer=$('.fit-pointer');
+  const [x,y]=({jacket:[338,149],jersey:jacketOn?[172,214]:[230,205],shorts:[262,531],socks:[285,747]})[active];
+  const endY=y-68;
+  pointer.style.display=active==='jacket'&&!jacketOn?'none':'';
+  pointer.querySelector('path').setAttribute('d','M'+x+' '+y+' L403 '+endY+' H532');
+  pointer.querySelector('circle').setAttribute('cx',x);
+  pointer.querySelector('circle').setAttribute('cy',y);
+  const title=pointer.querySelector('text');
+  title.setAttribute('x',530);title.setAttribute('y',endY-8);title.textContent=parts[active];
   const count=$('#players').value;
   const valid=$('#players').validity.valid;
-  $('#kit-count').textContent=valid?'Маек: '+count+' · Шорт: '+count+' · Пар гетр: '+count:'Введите количество от 1 до 999.';
   $('#use-kit').disabled=!valid;
+  $('#fewer').disabled=Number(count)<=1;
+  $('#more').disabled=Number(count)>=999;
   $('#selection').hidden=!attached;
-  $('#selection-summary').textContent=Object.entries(parts).map(([k,n])=>n+' — '+colors[kit[k]][0].toLowerCase()).join(' · ')+'. '+$('#kit-count').textContent;
-  for(const image of [$('.crest'),$('#selection-logo')]){
-    image.hidden=!crestURL;
-    if(crestURL)image.src=crestURL;else image.removeAttribute('src');
-  }
+  $('#selection-summary').textContent=Object.entries(parts).filter(([k])=>k!=='jacket'||jacketOn).map(([k,n])=>n+' — '+colors[kit[k]][0].toLowerCase()+' × '+count).join(' · ');
+  const crest=$('.crest');crest.setAttribute('visibility',crestURL?'visible':'hidden');
+  crest.setAttribute('x',jacketOn?'233':'251');crest.setAttribute('y',jacketOn?'117':'139');
+  $('#selection-logo').hidden=!crestURL;
+  if(crestURL){crest.setAttribute('href',crestURL);$('#selection-logo').src=crestURL}
+  else{crest.removeAttribute('href');$('#selection-logo').removeAttribute('src')}
   $('#remove-crest').hidden=!crestURL;
   $('#draft').textContent='';
 }
 function selectPart(key){active=key;render()}
 for(const [key,name] of Object.entries(parts)){
-  const tab=button(name,()=>selectPart(key));tab.className='part';tab.dataset.part=key;$('#parts').append(tab);
-  const piece=button('',()=>selectPart(key));piece.className='garment';piece.dataset.part=key;piece.setAttribute('aria-label','Выбрать: '+name);
-  const img=new Image();img.alt=name;piece.append(img);
-  if(key==='jersey'){const crest=new Image();crest.alt='Эмблема';crest.className='crest';crest.hidden=true;piece.append(crest)}
-  $('#outfit').append(piece);
+  const tab=button('',()=>selectPart(key));
+  const thumbnail=new Image();thumbnail.alt='';thumbnail.src='assets/'+(key==='jacket'?'training':key)+'.png';
+  tab.append(thumbnail,document.createTextNode(name));tab.dataset.part=key;$('#parts').append(tab);
+}
+for(const layer of document.querySelectorAll('[data-layer]')){
+  layer.querySelector('.hit').addEventListener('click',()=>selectPart(layer.dataset.layer==='bare'?'jersey':layer.dataset.layer));
 }
 for(const [key,[name,color]] of Object.entries(colors)){
-  const swatch=button('',()=>{kit[active]=key;render()});swatch.className='swatch';swatch.dataset.color=key;swatch.title=name;swatch.setAttribute('aria-label',name);swatch.style.setProperty('--swatch',color);$('#colors').append(swatch);
+  const swatch=button('',()=>{kit[active]=key;render()});
+  swatch.className='fit-swatch';swatch.dataset.color=key;swatch.title=name;swatch.setAttribute('aria-label',name);
+  swatch.style.setProperty('--swatch',color);$('#colors').append(swatch);
 }
-function openStudio(){ $('#studio').hidden=false;$('#football').setAttribute('aria-expanded','true') }
-$('#football').onclick=()=>{if($('#studio').hidden)openStudio();else{$('#studio').hidden=true;$('#football').setAttribute('aria-expanded','false')}};
-$('#players').oninput=()=>{if(attached)form.elements.count.value=$('#players').value;render()};
+$('#jacket-toggle').onclick=()=>{jacketOn=!jacketOn;render()};
+function updateCount(){if(attached)form.elements.count.value=$('#players').value;render()}
+$('#players').oninput=updateCount;
+$('#fewer').onclick=()=>{$('#players').stepDown();updateCount()};
+$('#more').onclick=()=>{$('#players').stepUp();updateCount()};
 form.elements.count.oninput=()=>{if(attached){$('#players').value=form.elements.count.value;render()}};
 $('#use-kit').onclick=()=>{attached=true;form.elements.count.value=$('#players').value;render();location.hash='price'};
-$('#selection a').onclick=openStudio;
 function setCrest(url){
   if(crestURL)URL.revokeObjectURL(crestURL);
   crestURL=url;render();
