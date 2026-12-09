@@ -17,7 +17,7 @@ all('.cat').forEach(button => button.onclick = () => {
 all('.swap').forEach(button => button.onclick = () => {
   const active = button.closest('.product').classList.toggle('changed');
   button.setAttribute('aria-pressed', String(active));
-  button.textContent = active ? '2 / 2' : '1 / 2';
+  button.textContent = button.closest('#catalog') ? (active ? 'Исходный вид' : 'Другой вид') : (active ? '2 / 2' : '1 / 2');
 });
 all('#cases .ctrl button').forEach(button => button.onclick = () => {
   const rail = one('#cases .rail');
@@ -30,7 +30,7 @@ all('#reviews .ctrl button').forEach(button => button.onclick = () => {
   image.src = image.src.replace(/(court|club)\.webp$/,reviewIndex ? 'club.webp' : 'court.webp');
   image.alt = reviewIndex ? 'Футболка с клубным орнаментом' : 'Игрок в баскетбольной форме';
   one('#rtitle').textContent = reviewIndex ? 'Командная футболка' : 'Баскетбольная форма';
-  one('#rindex').textContent = reviewIndex ? '02 / 02' : '01 / 02';
+
 });
 const steps = one('.steps');
 if (steps) {
@@ -63,4 +63,33 @@ if ('IntersectionObserver' in window) {
     if(entry.isIntersecting) all('nav a').forEach(link => link.classList.toggle('active',link.hash === '#'+entry.target.id));
   }),{rootMargin:'-10% 0px -65%'});
   all('.block,#gallery').forEach(el => observer.observe(el));
+}
+
+// Let a mouse wheel traverse the case gallery, releasing page scroll at either end.
+const caseRail = one('#cases .rail');
+caseRail?.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? caseRail.clientWidth : 1;
+  const delta = event.deltaY * unit;
+  const limit = caseRail.scrollWidth - caseRail.clientWidth;
+  if (delta > 0 ? caseRail.scrollLeft >= limit - 1 : caseRail.scrollLeft <= 0) return;
+  event.preventDefault();
+  caseRail.scrollLeft += delta;
+}, {passive:false});
+
+const menuToggle = one('.menu-toggle');
+if (menuToggle) {
+  const menu = one('#home-nav');
+  function setMenu(open) {
+    menu.classList.toggle('open', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+  }
+  menuToggle.onclick = () => setMenu(!menu.classList.contains('open'));
+  menu.onclick = () => setMenu(false);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.classList.contains('open')) {
+      setMenu(false);
+      menuToggle.focus();
+    }
+  });
 }
