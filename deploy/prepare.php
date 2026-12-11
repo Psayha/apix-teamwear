@@ -41,6 +41,7 @@ foreach (['catalog'=>'Экипировка APIX','cases'=>'Работы APIX','r
     Option::set('main',$code.'_seeded','Y');
 }
 require __DIR__.'/catalog.php';
+require __DIR__.'/catalog-pages.php';
 if (($argv[2] ?? '') === 'activate') {
     $templates = [['TEMPLATE'=>'apix','SORT'=>1,'CONDITION'=>'']];
     $siteApi=new CSite;
