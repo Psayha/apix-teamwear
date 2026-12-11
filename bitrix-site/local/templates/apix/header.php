@@ -5,7 +5,10 @@
   <meta charset="<?= LANG_CHARSET ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?php $APPLICATION->ShowTitle(); ?></title>
-  <?php $APPLICATION->ShowHead(); ?>
+  <?php
+  \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/script.js');
+  $APPLICATION->ShowHead();
+  ?>
 </head>
 <body>
 <div id="panel"><?php $APPLICATION->ShowPanel(); ?></div>
