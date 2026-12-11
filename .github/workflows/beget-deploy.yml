@@ -52,6 +52,8 @@ jobs:
             if test -f "$root/$page/index.php" && ! test -f "$stage/previous-$page.php"; then cp "$root/$page/index.php" "$stage/previous-$page.php"; fi
             rsync -r --no-perms "$stage/bitrix-site/$page/index.php" "$root/$page/index.php"
           done
+          if test -f "$root/404.php" && ! test -f "$stage/previous-404.php"; then cp "$root/404.php" "$stage/previous-404.php"; fi
+          rsync -r --no-perms "$stage/bitrix-site/404.php" "$root/404.php"
           /usr/local/bin/php8.4 "$stage/deploy/prepare.php" "$root" activate
           rsync -r --no-perms "$stage/bitrix-site/index.php" "$root/index.php"
           REMOTE

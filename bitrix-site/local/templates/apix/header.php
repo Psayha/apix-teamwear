@@ -17,3 +17,12 @@
     "PATH" => "/include/apix/header.php",
 ], false); ?>
 <main>
+<?php
+// Public scripts left by the installation wizard also load the site header.
+$publicPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if (!defined('APIX_ERROR_PAGE') && !preg_match('~^/(?:$|index\.php$|(?:catalog|product|cases|contacts|prices|production|bitrix)(?:/|$))~D', (string)$publicPath)) {
+    require $_SERVER['DOCUMENT_ROOT'].'/local/apix/not-found.php';
+    require $_SERVER['DOCUMENT_ROOT'].'/bitrix/footer.php';
+    exit;
+}
+?>

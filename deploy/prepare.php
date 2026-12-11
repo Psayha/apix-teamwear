@@ -42,12 +42,7 @@ foreach (['catalog'=>'Экипировка APIX','cases'=>'Работы APIX','r
 }
 require __DIR__.'/catalog.php';
 if (($argv[2] ?? '') === 'activate') {
-    $templates = [];
-    $list = CSite::GetTemplateList('s1');
-    while ($row = $list->Fetch()) {
-        if ($row['TEMPLATE'] !== 'apix') { $templates[] = ['TEMPLATE'=>$row['TEMPLATE'],'SORT'=>max(10,(int)$row['SORT']),'CONDITION'=>$row['CONDITION']]; }
-    }
-    array_unshift($templates,['TEMPLATE'=>'apix','SORT'=>1,'CONDITION'=>'preg_match("~^/(?:$|(?:catalog|cases|contacts|prices|production|product)(?:/|$))~", parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH))']);
+    $templates = [['TEMPLATE'=>'apix','SORT'=>1,'CONDITION'=>'']];
     $siteApi=new CSite;
     if (!$siteApi->Update('s1',['TEMPLATE'=>$templates])) { throw new RuntimeException($siteApi->LAST_ERROR); }
 }

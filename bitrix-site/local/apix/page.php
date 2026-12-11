@@ -22,9 +22,7 @@ if ($detail && $slug !== '') {
 }
 $invalid = count($parts)>2 || ($detail && !$item) || (!$detail && $slug && ($kind!=='catalog' || !$section));
 if ($invalid) {
-    CHTTP::SetStatus('404 Not Found');
-    $APPLICATION->SetTitle('Страница не найдена');
-    echo '<h1>Страница не найдена</h1><a href="/catalog/">Каталог</a>';
+    require $_SERVER['DOCUMENT_ROOT'].'/local/apix/not-found.php';
     require $_SERVER['DOCUMENT_ROOT'].'/bitrix/footer.php'; return;
 }
 if ($detail) { $title=$item['NAME']; $description=strip_tags($item['PREVIEW_TEXT'] ?: $title.' — индивидуальный пошив APIX.'); }

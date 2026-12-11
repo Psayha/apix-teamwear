@@ -397,3 +397,8 @@ nav a.active,.slogan em,#contact h2 em {color:var(--spark)}
 #order-modal #contact h2{font-size:clamp(25px,4vw,36px);margin:0 0 16px}
 #order-modal .contactgrid{display:block}#order-modal .contactgrid>div{display:none}
 #order-modal form .btn{float:none;width:100%}
+
+.apix-not-found{display:flex;align-items:center;gap:clamp(24px,6vw,96px);flex-wrap:wrap;padding-block:clamp(56px,9vw,140px)}
+.apix-error-code{font:italic 850 clamp(88px,16vw,216px)/.9 Unbounded,Arial,sans-serif;letter-spacing:-.07em;color:#075b48}
+.apix-not-found h1{font-size:clamp(32px,4vw,60px)}
+.apix-not-found p{max-width:48ch;margin-bottom:26px}
