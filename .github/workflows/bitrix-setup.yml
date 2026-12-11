@@ -1,0 +1,40 @@
+name: Prepare Bitrix installer
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: beget
+    timeout-minutes: 3
+    steps:
+      - name: Place official installer on apixsport.ru
+        shell: bash
+        env:
+          HOST: ${{ vars.BEGET_HOST }}
+          LOGIN: ${{ vars.BEGET_USER }}
+          DEPLOY_KEY: ${{ secrets.BEGET_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.BEGET_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${HOST:?Set BEGET_HOST}" "${LOGIN:?Set BEGET_USER}" "${DEPLOY_KEY:?Set BEGET_DEPLOY_KEY}" "${KNOWN_HOSTS:?Set BEGET_KNOWN_HOSTS}"
+          umask 077
+          key_dir=$(mktemp -d)
+          trap 'rm -rf -- "$key_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key_dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$key_dir/known_hosts"
+          ssh -T -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$key_dir/known_hosts" \
+            -i "$key_dir/key" "$LOGIN@$HOST" 'sh -se' <<'CHECK'
+          cd "$HOME/ulivansz.beget.tech/public_html"
+          test ! -e bitrix
+          test ! -e bitrixsetup.php
+          grep -q 'Новый сайт успешно создан' index.php
+          umask 077
+          backup=$(mktemp -d "$HOME/.cache/apix-setup.XXXXXXXX")
+          cp index.php "$backup/index.php"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' https://www.1c-bitrix.ru/download/scripts/bitrixsetup.php -o "$backup/bitrixsetup.php"
+          grep -q '<?' "$backup/bitrixsetup.php"
+          /usr/local/bin/php8.4 -l "$backup/bitrixsetup.php"
+          install -m 644 "$backup/bitrixsetup.php" bitrixsetup.php
+          CHECK
