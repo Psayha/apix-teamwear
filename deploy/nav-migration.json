@@ -1,0 +1,51 @@
+{
+  "header": {
+    "<a href=\"/#contact\">Контакты": "<a href=\"/contacts/\">Контакты",
+    "<header><img": "<header><a href=\"/\" aria-label=\"APIX — главная\"><img",
+    "alt=\"APIX\"><span": "alt=\"APIX\"></a><span",
+    "href=\"/#catalog\"": "href=\"/catalog/\"",
+    "href=\"/#cases\"": "href=\"/cases/\"",
+    "href=\"/#factory\"": "href=\"/production/\"",
+    "href=\"/#prices\"": "href=\"/prices/\""
+  },
+  "footer": {
+    "href=\"/#catalog\" data-choice=\"Футбол\"": "href=\"/catalog/futbol/\"",
+    "href=\"/#catalog\" data-choice=\"Волейбол\"": "href=\"/catalog/voleybol/\"",
+    "href=\"/#catalog\" data-choice=\"Баскетбол\"": "href=\"/catalog/basketbol/\"",
+    "href=\"/#catalog\" data-choice=\"Хоккей\"": "href=\"/catalog/hokkey/\"",
+    "href=\"/#catalog\"": "href=\"/catalog/\"",
+    "href=\"/#cases\"": "href=\"/cases/\"",
+    "href=\"/#brands\"": "href=\"/production/#brands\""
+  },
+  "hero": {
+    "href=\"/#catalog\"": "href=\"/catalog/\"",
+    "href=\"/#cases\"": "href=\"/cases/\""
+  },
+  "sports": {
+    "data-choice=\"Футбол\" href=\"/#catalog\"": "href=\"/catalog/futbol/\"",
+    "data-choice=\"Волейбол\" href=\"/#catalog\"": "href=\"/catalog/voleybol/\"",
+    "data-choice=\"Баскетбол\" href=\"/#catalog\"": "href=\"/catalog/basketbol/\"",
+    "data-choice=\"Хоккей\" href=\"/#catalog\"": "href=\"/catalog/hokkey/\"",
+    "data-sport-request=\"Киберспорт\" href=\"/#contact\"": "href=\"/catalog/kibersport/\"",
+    "href=\"/#catalog\"": "href=\"/catalog/\""
+  },
+  "catalog": {
+    "<a href=\"/#contact\" data-request=\"Пошив · Ветровки\">Ветровки</a>": "<a href=\"/catalog/vetrovki/\">Ветровки</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Лонгсливы\">Лонгсливы</a>": "<a href=\"/catalog/longslivy/\">Лонгсливы</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Бомберы\">Бомберы</a>": "<a href=\"/catalog/bombery/\">Бомберы</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Анораки\">Анораки</a>": "<a href=\"/catalog/anoraki/\">Анораки</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Промоодежда\">Промоодежда</a>": "<a href=\"/catalog/promo/\">Промоодежда</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Мерч\">Мерч</a>": "<a href=\"/catalog/merch/\">Мерч</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Униформа\">Униформа</a>": "<a href=\"/catalog/uniform/\">Униформа</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Шорты\">Шорты</a>": "<a href=\"/catalog/shorts/\">Шорты</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Гетры\">Гетры</a>": "<a href=\"/catalog/getry/\">Гетры</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Олимпийки\">Олимпийки</a>": "<a href=\"/catalog/olimpiyki/\">Олимпийки</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Штаны\">Штаны</a>": "<a href=\"/catalog/shtany/\">Штаны</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Куртки\">Куртки</a>": "<a href=\"/catalog/kurtki/\">Куртки</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Футболки\">Футболки</a>": "<a href=\"/catalog/futbolki/\">Футболки</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Толстовки\">Толстовки</a>": "<a href=\"/catalog/tolstovki/\">Толстовки</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Худи\">Худи</a>": "<a href=\"/catalog/hudi/\">Худи</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Джоггеры\">Джоггеры</a>": "<a href=\"/catalog/dzhoggery/\">Джоггеры</a>",
+    "<a href=\"/#contact\" data-request=\"Пошив · Свитшоты\">Свитшоты</a>": "<a href=\"/catalog/svitshoty/\">Свитшоты</a>"
+  }
+}

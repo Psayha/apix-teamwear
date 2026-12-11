@@ -18,8 +18,9 @@ if (menuToggle) {
 
 
 
-if (!document.querySelector('.hero .wall')) return;
-const extra="/local/templates/apix/assets/team-wall/tunnel.webp";const d=document.querySelector('dialog');document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{d.querySelector('h2').textContent=b.querySelector('b,.tag').textContent;d.querySelector('img').src=b.querySelector('img').src;d.showModal()});d.querySelector('button').onclick=d.querySelector('a').onclick=()=>d.close();const last=document.querySelector('.tile:last-child img'),original=last.src;setInterval(()=>{if(!document.hidden&&!d.open&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!last.parentElement.matches(':hover,:focus')){last.src=last.src===original?extra:original;last.nextElementSibling.textContent=last.src===original?'Волейбол':'Выход команды';last.animate([{opacity:.3},{opacity:1}],400)}},4000)
+if (document.querySelector('.hero .wall')) {
+const extra="/local/templates/apix/assets/team-wall/tunnel.webp";const d=document.querySelector('dialog:not(#order-modal)');document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{d.querySelector('h2').textContent=b.querySelector('b,.tag').textContent;d.querySelector('img').src=b.querySelector('img').src;d.showModal()});d.querySelector('button').onclick=()=>d.close();const last=document.querySelector('.tile:last-child img'),original=last.src;setInterval(()=>{if(!document.hidden&&!d.open&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!last.parentElement.matches(':hover,:focus')){last.src=last.src===original?extra:original;last.nextElementSibling.textContent=last.src===original?'Волейбол':'Выход команды';last.animate([{opacity:.3},{opacity:1}],400)}},4000)
+}
 const all = selector => [...document.querySelectorAll(selector)];
 const one = selector => document.querySelector(selector);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -98,49 +99,21 @@ caseRail?.addEventListener('wheel', event => {
   caseRail.scrollLeft += delta;
 }, {passive:false});
 
-const toast = document.createElement('div');
-toast.className = 'demo-toast';
-toast.setAttribute('role', 'status');
-toast.setAttribute('aria-live', 'polite');
-document.body.appendChild(toast);
-let toastTimer;
-function showToast(msg) {
-  toast.textContent = msg;
-  toast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
-}
-function focusContactForm(note) {
-  const form = document.querySelector('#contact form');
-  if (!form) return;
-  if (note && !form.elements.comment.value.includes(note)) {
-    form.elements.comment.value = [form.elements.comment.value, note].filter(Boolean).join(' — ');
-  }
-  form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth', block: 'center' });
-  form.classList.remove('form-flash');
-  void form.offsetWidth;
-  form.classList.add('form-flash');
-  setTimeout(() => form.elements.name?.focus({ preventScroll: true }), 420);
-  showToast(note ? 'Добавлено в заявку: ' + note : 'Форма заявки готова — оставьте контакты');
-}
-document.querySelectorAll('[data-choice]').forEach(link => link.onclick = event => {
-  event.preventDefault();
-  filterCatalog(link.dataset.choice);
-  document.querySelector('#catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  showToast('Категория: ' + link.dataset.choice);
-});
-document.querySelectorAll('a[href="/#contact"]').forEach(link => link.addEventListener('click', event => {
-  event.preventDefault();
-  const form = document.querySelector('#contact form');
-  if (link.dataset.sportRequest && form) form.elements.sport.value = link.dataset.sportRequest;
-  const note = link.dataset.plan ? 'Комплект «' + link.dataset.plan + '»' : (link.dataset.request || (link.dataset.sportRequest ? 'Вид спорта: ' + link.dataset.sportRequest : ''));
-  focusContactForm(note);
-}));
-document.querySelectorAll('dialog p a').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault();
-  const title = document.querySelector('dialog h2')?.textContent || '';
-  document.querySelector('dialog')?.close();
-  focusContactForm(title);
-}));
 
+const modal = document.querySelector('#order-modal');
+modal.querySelector('.order-close').onclick = () => modal.close();
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href="/#contact"]');
+  if (!link || !form) return;
+  event.preventDefault();
+  const gallery = link.closest('dialog');
+  if (gallery) gallery.close();
+  const subject = link.dataset.request || link.dataset.plan || gallery?.querySelector('h2')?.textContent;
+  if (subject && !form.elements.comment.value.includes(subject)) {
+    form.elements.comment.value = [form.elements.comment.value, subject].filter(Boolean).join(' — ');
+  }
+  if (link.dataset.sportRequest) form.elements.sport.value = link.dataset.sportRequest;
+  modal.showModal();
+});
+if (location.hash === '#contact' || modal.querySelector('output')?.textContent.trim()) modal.showModal();
 });

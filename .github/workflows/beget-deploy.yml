@@ -44,10 +44,14 @@ jobs:
           test -f "$root/bitrix/modules/main/include/prolog_before.php"
           test -s "$root/index.php"
           test -e "$stage/previous-index.php" || cp "$root/index.php" "$stage/previous-index.php"
-          mkdir -p "$root/local" "$root/include/apix" "$root/apix-item"
+          mkdir -p "$root/local" "$root/include/apix"
           rsync -r --no-perms "$stage/bitrix-site/local/" "$root/local/"
           rsync -r --no-perms --ignore-existing "$stage/bitrix-site/include/apix/" "$root/include/apix/"
-          rsync -r --no-perms "$stage/bitrix-site/apix-item/" "$root/apix-item/"
+          for page in catalog cases product contacts production prices; do
+            mkdir -p "$root/$page"
+            if test -f "$root/$page/index.php" && ! test -f "$stage/previous-$page.php"; then cp "$root/$page/index.php" "$stage/previous-$page.php"; fi
+            rsync -r --no-perms "$stage/bitrix-site/$page/index.php" "$root/$page/index.php"
+          done
           /usr/local/bin/php8.4 "$stage/deploy/prepare.php" "$root" activate
           rsync -r --no-perms "$stage/bitrix-site/index.php" "$root/index.php"
           REMOTE
@@ -55,4 +59,4 @@ jobs:
         run: |
           curl -fsSL --retry 2 https://apixsport.ru/ -o /tmp/apix-home
           grep -q 'class="slogan"' /tmp/apix-home
-          grep -q 'href="/apix-item/?id=' /tmp/apix-home
+          grep -q 'href="/product/' /tmp/apix-home

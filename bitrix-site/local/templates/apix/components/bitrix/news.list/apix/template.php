@@ -7,8 +7,10 @@ foreach ($arResult['ITEMS'] as $item):
     $name = htmlspecialcharsbx($item['~NAME']);
     $sport = htmlspecialcharsbx(implode(' · ', (array)$item['PROPERTIES']['SPORT']['~VALUE']));
     $image = htmlspecialcharsbx($item['PREVIEW_PICTURE']['SRC'] ?? '');
-    $href = '/apix-item/?id='.$id;
-    if ($arParams['APIX_KIND'] === 'cases'): ?>
+    $href = ($arParams['APIX_KIND'] === 'cases' ? '/cases/' : '/product/').rawurlencode($item['CODE']).'/';
+    if ($arParams['APIX_KIND'] === 'price'): ?>
+<div><small><?= $sport ?></small><h3><a href="<?= $href ?>"><?= $name ?></a></h3><a class="outline" href="/#contact" data-request="<?= $name ?>">Рассчитать</a></div>
+<?php elseif ($arParams['APIX_KIND'] === 'cases'): ?>
 <a class="case" id="<?= $this->GetEditAreaId($id) ?>" href="<?= $href ?>"><img src="<?= $image ?>" alt="<?= $name ?>" loading="lazy" width="640" height="800">
 <div><small><?= $sport ?> / Фото APIX</small><h3><?= $name ?></h3></div></a>
 <?php else:
@@ -19,3 +21,5 @@ foreach ($arResult['ITEMS'] as $item):
 <a href="<?= $href ?>"><div class="photos"><img src="<?= $image ?>" alt="<?= $name ?>" width="640" height="800" loading="lazy"><img src="<?= htmlspecialcharsbx($second ?: $image) ?>" alt="<?= $caption ?>" width="640" height="800" loading="lazy"><small><?= $caption ?></small></div><h3><?= $name ?></h3></a>
 <div class="productmeta"><small><?= $sport ?> · на заказ</small><button class="swap" aria-pressed="false" aria-label="Сменить фото: <?= $name ?>">Другой вид</button></div></article>
 <?php endif; endforeach; ?>
+
+<?php if (!$arResult['ITEMS']): ?><p>Подберём модель под вашу задачу. <a href="/#contact">Обсудить пошив</a></p><?php endif; ?>

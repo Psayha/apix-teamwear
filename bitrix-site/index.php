@@ -38,10 +38,7 @@ $APPLICATION->SetTitle("Пошив спортивной формы для ком
     "AREA_FILE_SHOW" => "file",
     "PATH" => "/include/apix/faq.php",
 ], false); ?>
-<?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
-    "AREA_FILE_SHOW" => "file",
-    "PATH" => "/include/apix/contact.php",
-], false); ?>
+
 <?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
     "AREA_FILE_SHOW" => "file",
     "PATH" => "/include/apix/gallery.php",

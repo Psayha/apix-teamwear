@@ -3,7 +3,9 @@ require $_SERVER['DOCUMENT_ROOT'].'/bitrix/modules/main/include/prolog_before.ph
 use Bitrix\Main\Config\Option;
 function finishRequest($state) {
     $_SESSION['APIX_REQUEST_STATUS'] = $state;
-    LocalRedirect('/#contact', true, '303 See Other');
+    $from = parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH);
+    $safe = is_string($from) && preg_match('~^/(?:$|(?:product|catalog|cases|contacts|prices|production)/(?:[a-z0-9-]+/)?)$~D', $from);
+    LocalRedirect(($safe ? $from : '/').'#contact', true, '303 See Other');
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !check_bitrix_sessid()) { http_response_code(403); exit; }

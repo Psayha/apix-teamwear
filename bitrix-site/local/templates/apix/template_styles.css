@@ -389,3 +389,11 @@ header .btn:hover,.hero .btn:hover,.footer-cta .btn:hover,#contact form .btn:hov
 
 header .btn:hover,.hero .btn:hover,.footer-cta .btn:hover,#contact form .btn:hover,.match-banner .btn:hover,.prices article:nth-child(2) .outline:hover { color:white; }
 nav a.active,.slogan em,#contact h2 em {color:var(--spark)}
+
+.apix-page{padding-block:clamp(32px,5vw,76px);min-height:60vh}.apix-page>h1{max-width:23ch}.crumb{font-size:14px;color:var(--fog);margin-bottom:24px}.tag-groups h2{font-size:24px;margin:26px 0 12px}.tag-groups .filter[aria-current]{background:var(--spark);color:white}.tag-groups{margin-bottom:40px}.case-blog,.price-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}.price-list>div{background:var(--surface);padding:20px}.case-blog .case{min-width:0}.apix-page #catalog .products{display:grid;overflow:visible}.apix-page address{font-style:normal}
+#order-modal{width:min(690px,95vw);max-height:90dvh;padding:18px;border:0;border-radius:8px;overscroll-behavior:contain}
+#order-modal .order-close{float:none;display:block;margin-left:auto}
+#order-modal #contact{padding:10px 0 0;border:0}
+#order-modal #contact h2{font-size:clamp(25px,4vw,36px);margin:0 0 16px}
+#order-modal .contactgrid{display:block}#order-modal .contactgrid>div{display:none}
+#order-modal form .btn{float:none;width:100%}
