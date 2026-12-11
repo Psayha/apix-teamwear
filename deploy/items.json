@@ -1,0 +1,94 @@
+{
+  "catalog": [
+    {
+      "code": "football",
+      "name": "Игровая футболка",
+      "sport": "Футбол",
+      "picture": "/local/templates/apix/team-wall/media/jersey.webp",
+      "second": "/local/templates/apix/assets/team-wall/football.webp",
+      "label": "Образ · визуализация"
+    },
+    {
+      "code": "hockey",
+      "name": "Хоккейный свитер",
+      "sport": "Хоккей",
+      "picture": "/local/templates/apix/team-wall/media/ice.webp",
+      "second": "/local/templates/apix/assets/team-wall/hockey.webp",
+      "label": "Образ · визуализация"
+    },
+    {
+      "code": "basket",
+      "name": "Баскетбольная форма",
+      "sport": "Баскетбол",
+      "picture": "/local/templates/apix/team-wall/media/court.webp",
+      "second": "/local/templates/apix/assets/team-wall/basketball.webp",
+      "label": "Образ · визуализация"
+    },
+    {
+      "code": "volley",
+      "name": "Волейбольная форма",
+      "sport": "Волейбол",
+      "picture": "/local/templates/apix/assets/team-wall/volleyball.webp",
+      "second": "/local/templates/apix/team-wall/media/number.webp",
+      "label": "Образ · визуализация"
+    },
+    {
+      "code": "keeper",
+      "name": "Вратарская форма",
+      "sport": "Футбол",
+      "picture": "/local/templates/apix/team-wall/media/keeper.webp",
+      "second": "/local/templates/apix/team-wall/media/keeper.webp",
+      "label": "Деталь изделия"
+    },
+    {
+      "code": "suit",
+      "name": "Флисовый костюм",
+      "sport": "Тренировка",
+      "picture": "/local/templates/apix/team-wall/media/fleece.webp",
+      "second": "/local/templates/apix/team-wall/media/fleece.webp",
+      "label": "Деталь изделия"
+    },
+    {
+      "code": "hood",
+      "name": "Лонгслив с капюшоном",
+      "sport": "Мерч",
+      "picture": "/local/templates/apix/team-wall/media/hood.webp",
+      "second": "/local/templates/apix/team-wall/media/hood.webp",
+      "label": "Деталь изделия"
+    },
+    {
+      "code": "jacket",
+      "name": "Спортивная куртка",
+      "sport": "Тренировка",
+      "picture": "/local/templates/apix/team-wall/media/jacket.webp",
+      "second": "/local/templates/apix/team-wall/media/back.webp",
+      "label": "Вид сзади"
+    }
+  ],
+  "cases": [
+    {
+      "code": "court",
+      "name": "Баскетбол в клубных цветах",
+      "sport": "Баскетбол",
+      "picture": "/local/templates/apix/team-wall/media/court.webp",
+      "second": "/local/templates/apix/team-wall/media/court.webp",
+      "label": "Баскетбол в клубных цветах"
+    },
+    {
+      "code": "club",
+      "name": "Футболка с орнаментом",
+      "sport": "Футбол",
+      "picture": "/local/templates/apix/team-wall/media/club.webp",
+      "second": "/local/templates/apix/team-wall/media/club.webp",
+      "label": "Футболка с орнаментом"
+    },
+    {
+      "code": "ice",
+      "name": "Хоккейный свитер в деталях",
+      "sport": "Хоккей",
+      "picture": "/local/templates/apix/team-wall/media/ice.webp",
+      "second": "/local/templates/apix/team-wall/media/ice.webp",
+      "label": "Хоккейный свитер в деталях"
+    }
+  ]
+}

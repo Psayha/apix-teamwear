@@ -1,0 +1,58 @@
+name: Deploy APIX to Beget
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['bitrix-site/**', 'deploy/**', '.github/workflows/beget-deploy.yml']
+permissions:
+  contents: read
+concurrency:
+  group: apix-beget
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: beget
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PHP
+        run: find bitrix-site deploy -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Deploy managed files and initialize editable content
+        shell: bash
+        env:
+          HOST: ${{ vars.BEGET_HOST }}
+          LOGIN: ${{ vars.BEGET_USER }}
+          DEPLOY_KEY: ${{ secrets.BEGET_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.BEGET_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/apix
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          export RSYNC_RSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -i $HOME/.ssh/apix"
+          target="$LOGIN@$HOST"
+          stage=".cache/apix-release-$GITHUB_SHA"
+          $RSYNC_RSH "$target" "mkdir -p '$stage'"
+          rsync -rlt --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r bitrix-site deploy "$target:$stage/"
+          $RSYNC_RSH "$target" sh -se -- "$stage" <<'REMOTE'
+          set -eu
+          stage="$HOME/$1"
+          root="$HOME/ulivansz.beget.tech/public_html"
+          test -f "$root/bitrix/modules/main/include/prolog_before.php"
+          test -s "$root/index.php"
+          test -e "$stage/previous-index.php" || cp "$root/index.php" "$stage/previous-index.php"
+          mkdir -p "$root/local" "$root/include/apix" "$root/apix-item"
+          rsync -r --no-perms "$stage/bitrix-site/local/" "$root/local/"
+          rsync -r --no-perms --ignore-existing "$stage/bitrix-site/include/apix/" "$root/include/apix/"
+          rsync -r --no-perms "$stage/bitrix-site/apix-item/" "$root/apix-item/"
+          /usr/local/bin/php8.4 "$stage/deploy/prepare.php" "$root" activate
+          rsync -r --no-perms "$stage/bitrix-site/index.php" "$root/index.php"
+          REMOTE
+      - name: Verify published homepage
+        run: |
+          curl -fsSL --retry 2 https://apixsport.ru/ -o /tmp/apix-home
+          grep -q 'class="slogan"' /tmp/apix-home
+          grep -q 'href="/apix-item/?id=' /tmp/apix-home

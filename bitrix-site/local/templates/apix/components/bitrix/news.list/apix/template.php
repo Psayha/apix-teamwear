@@ -1,0 +1,21 @@
+<?php
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) { die(); }
+$this->setFrameMode(true);
+foreach ($arResult['ITEMS'] as $item):
+    $id = (int)$item['ID'];
+    $this->AddEditAction($id, $item['EDIT_LINK'], CIBlock::GetArrayByID($item['IBLOCK_ID'], 'ELEMENT_EDIT'));
+    $name = htmlspecialcharsbx($item['~NAME']);
+    $sport = htmlspecialcharsbx(implode(' · ', (array)$item['PROPERTIES']['SPORT']['~VALUE']));
+    $image = htmlspecialcharsbx($item['PREVIEW_PICTURE']['SRC'] ?? '');
+    $href = '/apix-item/?id='.$id;
+    if ($arParams['APIX_KIND'] === 'cases'): ?>
+<a class="case" id="<?= $this->GetEditAreaId($id) ?>" href="<?= $href ?>"><img src="<?= $image ?>" alt="<?= $name ?>" loading="lazy" width="640" height="800">
+<div><small><?= $sport ?> / Фото APIX</small><h3><?= $name ?></h3></div></a>
+<?php else:
+    $caption = htmlspecialcharsbx((string)$item['PROPERTIES']['CAPTION']['~VALUE']);
+    $second = CFile::GetPath((int)($item['DETAIL_PICTURE']['ID'] ?? $item['DETAIL_PICTURE'] ?? 0));
+?>
+<article class="product" id="<?= $this->GetEditAreaId($id) ?>" data-key="<?= htmlspecialcharsbx($item['CODE']) ?>" data-sport="<?= $sport ?>">
+<a href="<?= $href ?>"><div class="photos"><img src="<?= $image ?>" alt="<?= $name ?>" width="640" height="800" loading="lazy"><img src="<?= htmlspecialcharsbx($second ?: $image) ?>" alt="<?= $caption ?>" width="640" height="800" loading="lazy"><small><?= $caption ?></small></div><h3><?= $name ?></h3></a>
+<div class="productmeta"><small><?= $sport ?> · на заказ</small><button class="swap" aria-pressed="false" aria-label="Сменить фото: <?= $name ?>">Другой вид</button></div></article>
+<?php endif; endforeach; ?>
