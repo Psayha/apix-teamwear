@@ -83,5 +83,8 @@ $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file
 <h2>Рассчитать по изделию</h2><div class="price-list"><?php apixList($catalog,'price'); ?></div>
 <?php else:
 $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/'.($kind==='production'?'factory':'address').'.php']);
-endif; endif; ?></div>
+endif; endif;
+require_once __DIR__.'/faq.php';
+apixFaq($detail ? ($kind==='cases'?$cases:$catalog) : $pagesId, $detail ? $item['ID'] : ($page['ID'] ?? 0), $kind);
+?></div>
 <?php require $_SERVER['DOCUMENT_ROOT'].'/bitrix/footer.php';

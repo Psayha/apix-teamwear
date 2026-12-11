@@ -17,7 +17,7 @@ foreach ($arResult['ITEMS'] as $item):
     $caption = htmlspecialcharsbx((string)$item['PROPERTIES']['CAPTION']['~VALUE']);
     $second = CFile::GetPath((int)($item['DETAIL_PICTURE']['ID'] ?? $item['DETAIL_PICTURE'] ?? 0));
 ?>
-<article class="product" id="<?= $this->GetEditAreaId($id) ?>" data-key="<?= htmlspecialcharsbx($item['CODE']) ?>" data-sport="<?= $sport ?>">
+<article class="product" id="<?= $this->GetEditAreaId($id) ?>" data-pages="<?= implode(' ',array_map('intval',(array)($item['PROPERTIES']['PAGES']['VALUE'] ?? []))) ?>" data-key="<?= htmlspecialcharsbx($item['CODE']) ?>" data-sport="<?= $sport ?>">
 <a href="<?= $href ?>"><div class="photos"><img src="<?= $image ?>" alt="<?= $name ?>" width="640" height="800" loading="lazy"><img src="<?= htmlspecialcharsbx($second ?: $image) ?>" alt="<?= $caption ?>" width="640" height="800" loading="lazy"><small><?= $caption ?></small></div><h3><?= $name ?></h3></a>
 <div class="productmeta"><small><?= $sport ?> · на заказ</small><button class="swap" aria-pressed="false" aria-label="Сменить фото: <?= $name ?>">Другой вид</button></div></article>
 <?php endif; endforeach; ?>

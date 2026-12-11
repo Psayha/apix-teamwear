@@ -402,3 +402,4 @@ nav a.active,.slogan em,#contact h2 em {color:var(--spark)}
 .apix-error-code{font:italic 850 clamp(88px,16vw,216px)/.9 Unbounded,Arial,sans-serif;letter-spacing:-.07em;color:#075b48}
 .apix-not-found h1{font-size:clamp(32px,4vw,60px)}
 .apix-not-found p{max-width:48ch;margin-bottom:26px}
+#reviews .review[hidden],#catalog .product[hidden]{display:none}

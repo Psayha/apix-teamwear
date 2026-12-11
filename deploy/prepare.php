@@ -42,6 +42,7 @@ foreach (['catalog'=>'Экипировка APIX','cases'=>'Работы APIX','r
 }
 require __DIR__.'/catalog.php';
 require __DIR__.'/catalog-pages.php';
+require __DIR__.'/home-content.php';
 if (Option::get('main', 'apix_page_picker_v1') !== 'Y') {
     $catalogId = (int)Option::get('main', 'apix_catalog_id');
     $property = CIBlockProperty::GetList([], ['IBLOCK_ID'=>$catalogId, 'CODE'=>'PAGES'])->Fetch();

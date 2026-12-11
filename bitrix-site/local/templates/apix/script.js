@@ -24,18 +24,12 @@ const extra="/local/templates/apix/assets/team-wall/tunnel.webp";const d=documen
 const all = selector => [...document.querySelectorAll(selector)];
 const one = selector => document.querySelector(selector);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-function filterCatalog(name, key) {
-  all('.filter').forEach(button => button.setAttribute('aria-pressed', String(button.textContent === name)));
+all('#catalog button.filter').forEach(button => button.onclick = () => {
+  all('#catalog button.filter').forEach(other => other.setAttribute('aria-pressed',String(other === button)));
+  const page = button.dataset.page;
   all('#catalog .product').forEach(product => {
-    product.hidden = key ? product.dataset.key !== key : name !== 'Все' && !product.dataset.sport.split(' · ').includes(name);
+    product.hidden = Boolean(page) && !product.dataset.pages.split(' ').includes(page);
   });
-}
-all('.filter').forEach(button => button.onclick = () => filterCatalog(button.textContent));
-all('.cat').forEach(button => button.onclick = () => {
-  const name = button.querySelector('b').textContent;
-  filterCatalog(name === 'Вратарская' ? 'Футбол' : name, name === 'Вратарская' ? 'keeper' : null);
-  location.hash = 'catalog';
-  one('#catalog').scrollIntoView();
 });
 all('.swap').forEach(button => button.onclick = () => {
   const active = button.closest('.product').classList.toggle('changed');
@@ -46,14 +40,12 @@ all('#cases .ctrl button').forEach(button => button.onclick = () => {
   const rail = one('#cases .rail');
   rail.scrollBy({left:Number(button.dataset.dir) * (rail.firstElementChild.offsetWidth + 16),behavior:reducedMotion.matches ? 'instant' : 'smooth'});
 });
+const reviews = all('#reviews .review');
 let reviewIndex = 0;
 all('#reviews .ctrl button').forEach(button => button.onclick = () => {
-  reviewIndex = 1 - reviewIndex;
-  const image = one('.review img');
-  image.src = image.src.replace(/(court|club)\.webp$/,reviewIndex ? 'club.webp' : 'court.webp');
-  image.alt = reviewIndex ? 'Футболка с клубным орнаментом' : 'Игрок в баскетбольной форме';
-  one('#rtitle').textContent = reviewIndex ? 'Командная футболка' : 'Баскетбольная форма';
-
+  reviews[reviewIndex].hidden = true;
+  reviewIndex = (reviewIndex + Number(button.dataset.dir) + reviews.length) % reviews.length;
+  reviews[reviewIndex].hidden = false;
 });
 const steps = one('.steps');
 if (steps) {
