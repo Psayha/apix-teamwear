@@ -42,6 +42,33 @@ foreach (['catalog'=>'Экипировка APIX','cases'=>'Работы APIX','r
 }
 require __DIR__.'/catalog.php';
 require __DIR__.'/catalog-pages.php';
+if (Option::get('main', 'apix_page_picker_v1') !== 'Y') {
+    $catalogId = (int)Option::get('main', 'apix_catalog_id');
+    $property = CIBlockProperty::GetList([], ['IBLOCK_ID'=>$catalogId, 'CODE'=>'PAGES'])->Fetch();
+    if (!$property || $property['PROPERTY_TYPE'] !== 'E' || $property['MULTIPLE'] !== 'Y'
+        || (int)$property['LINK_IBLOCK_ID'] !== (int)Option::get('main','apix_pages_id')) {
+        throw new RuntimeException('Unexpected catalog pages property');
+    }
+    $propertyApi = new CIBlockProperty;
+    if (!$propertyApi->Update($property['ID'], [
+        'PROPERTY_TYPE'=>'E', 'USER_TYPE'=>CIBlockPropertyElementList::USER_TYPE,
+        'MULTIPLE'=>'Y', 'LINK_IBLOCK_ID'=>$property['LINK_IBLOCK_ID'],
+        'USER_TYPE_SETTINGS'=>['size'=>1, 'group'=>'N']
+    ])) throw new RuntimeException($propertyApi->LAST_ERROR);
+    Option::set('main', 'apix_page_picker_v1', 'Y');
+}
+if (Option::get('main', 'apix_removed_demo_types_v1') !== 'Y') {
+    foreach (['products'=>'Товары и услуги', 'vacancies'=>'Вакансии'] as $typeId=>$label) {
+        if (!CIBlockType::GetByID($typeId)->Fetch()) continue;
+        $type = CIBlockType::GetByIDLang($typeId, 'ru');
+        if ($type['NAME'] !== $label || !CIBlockType::Delete($typeId)
+            || CIBlockType::GetByID($typeId)->Fetch()) {
+            throw new RuntimeException('Unable to remove demo type '.$typeId);
+        }
+    }
+    Option::set('main', 'apix_removed_demo_types_v1', 'Y');
+}
+
 if (($argv[2] ?? '') === 'activate') {
     $templates = [['TEMPLATE'=>'apix','SORT'=>1,'CONDITION'=>'']];
     $siteApi=new CSite;
