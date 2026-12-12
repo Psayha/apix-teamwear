@@ -10,6 +10,16 @@ foreach ($arResult['ITEMS'] as $item):
     $href = ($arParams['APIX_KIND'] === 'cases' ? '/cases/' : '/product/').rawurlencode($item['CODE']).'/';
     if ($arParams['APIX_KIND'] === 'price'): ?>
 <div><small><?= $sport ?></small><h3><a href="<?= $href ?>"><?= $name ?></a></h3><a class="outline" href="/#contact" data-reference="product:<?= $id ?>" data-sport-request="<?= $sport ?>" data-request="<?= $name ?>">Рассчитать</a></div>
+<?php elseif ($arParams['APIX_KIND'] === 'collection' && defined('APIX_COLLECTION_PREVIEW')): ?>
+<article class="product" id="<?= $this->GetEditAreaId($id) ?>" data-pages="<?= implode(' ',array_map('intval',(array)($item['PROPERTIES']['PAGES']['VALUE'] ?? []))) ?>">
+<?php collectionMedia([
+    'NAME'=>$item['~NAME'], 'CODE'=>$item['CODE'],
+    'PREVIEW_PICTURE'=>(int)($item['PREVIEW_PICTURE']['ID'] ?? 0),
+    'DETAIL_PICTURE'=>(int)($item['DETAIL_PICTURE']['ID'] ?? $item['DETAIL_PICTURE'] ?? 0),
+    'CAPTION'=>(string)($item['PROPERTIES']['CAPTION']['~VALUE'] ?? '')
+], $href, false, $item['CODE']==='hockey'); ?>
+<h3><a href="<?= $href ?>"><?= $name ?></a></h3>
+<small><?= $sport ?></small></article>
 <?php elseif ($arParams['APIX_KIND'] === 'cases'): ?>
 <a class="case" id="<?= $this->GetEditAreaId($id) ?>" href="<?= $href ?>"><img src="<?= $image ?>" alt="<?= $name ?>" loading="lazy" width="640" height="800">
 <div><small><?= $sport ?> / Фото APIX</small><h3><?= $name ?></h3></div></a>

@@ -21,11 +21,11 @@
             <g fill="none" stroke="#faf9ed"><path d="M122 354Q260 372 398 354M42 204L126 245M478 204L394 245" stroke-width="21"/>
               <path d="M122 333Q260 350 398 333M52 186L132 225M468 186L388 225" stroke-width="5"/></g>
             <text x="260" y="130" text-anchor="middle" fill="white" letter-spacing="3" font-weight="700" font-size="22">КОМАНДА</text>
-            <text x="260" y="298" text-anchor="middle" fill="white" font-size="178" font-family="Exo 2, sans-serif" font-weight="900" id="shirt-number">17</text>
+            <text x="260" y="287" text-anchor="middle" fill="white" letter-spacing="4" font-size="142" font-family="Exo 2, sans-serif" font-weight="800" id="shirt-number">17</text>
             <use href="#silhouette" fill="url(#weave)"/><use href="#silhouette" fill="url(#folds)"/>
           </g>
         </svg>
-        <span>Эскиз для обсуждения · Вид со спины</span>
+        <span>Эскиз свитера со спины</span>
     </div>
     <div class="jersey-controls">
         <div class="eyebrow">Примерка</div>

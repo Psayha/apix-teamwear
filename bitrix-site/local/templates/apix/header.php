@@ -14,6 +14,10 @@
       \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH.'/collection.css');
       \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/collection.js');
   }
+  // Ignore the starter site's inherited keywords, preserving editorial metadata.
+  if ($APPLICATION->GetProperty('keywords') === 'мягкая мебель, офисная мебель, мебель для кухни, детская мебель') {
+      $APPLICATION->SetPageProperty('keywords', '');
+  }
   $APPLICATION->ShowHead();
   ?>
 </head>

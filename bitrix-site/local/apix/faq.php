@@ -21,6 +21,9 @@ function apixFaq($block, $element, $staticCode = '', $property='FAQ') {
 <section class="block" id="faq"><div class="faq-lead"><h2>Вопросы</h2>
 <a class="outline" href="/#contact" data-request="Вопрос по пошиву формы">Задать свой вопрос</a></div>
 <div class="faqs"><?php foreach ($pairs as $index=>$pair): ?>
-<details<?=defined('APIX_COLLECTION_PREVIEW') && !$index?' open':''?>><summary><?=htmlspecialcharsbx($pair['DESCRIPTION'])?></summary><p><?=nl2br(htmlspecialcharsbx($pair['VALUE']))?></p></details>
+<details<?=defined('APIX_COLLECTION_PREVIEW') && !$index?' open':''?>><summary><?=htmlspecialcharsbx($pair['DESCRIPTION'])?></summary><p><?=nl2br(htmlspecialcharsbx($pair['VALUE']))?><?php
+    if (defined('APIX_COLLECTION_PREVIEW') && $staticCode==='product' && preg_match('/турнир|успеем|срок/iu',$pair['DESCRIPTION'])): ?>
+        <br><a class="text-action" href="/#contact" data-origin="Вопросы">Проверить срок к дате</a>
+    <?php endif; ?></p></details>
 <?php endforeach; ?></div></section>
 <?php }

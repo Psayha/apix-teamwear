@@ -23,6 +23,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
+  // Keep the editable line breaks except for the short opening phrase.
+  const firstBreak = document.querySelector('.hero .slogan br');
+  if (firstBreak?.previousSibling?.textContent.trim()==='ФОРМА,') firstBreak.replaceWith(' ');
+
   document.querySelectorAll('a[href^="/"]').forEach(link => {
     if (/^\/(?:$|(?:catalog|cases|prices|contacts|production|product)\/)/.test(link.pathname)
         && link.hash !== '#contact' && !link.closest('#panel')) {
@@ -53,8 +57,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!button) return;
     button.addEventListener('click', () => {
       const second = gallery.classList.toggle('alternate');
-      button.setAttribute('aria-pressed',String(second));
-      button.textContent = second ? 'Первый вид' : 'Другой вид';
+      button.textContent = second ? 'Детали' : button.dataset.alternate;
+      const controls = gallery.parentElement.querySelector('.point-tabs');
+      if (controls) {
+        controls.hidden = second;
+        controls.nextElementSibling.hidden = second;
+      }
       track('detail_select',{action:'photo'});
     });
     let x,y;
@@ -141,7 +149,15 @@ document.addEventListener('DOMContentLoaded', () => {
       ref.startsWith('plan:') ? 'Комплект «'+label+'»' : label || 'Расчёт командной формы';
     const options = [extra.color.value,extra.sample_number.value && '№ '+extra.sample_number.value].filter(Boolean);
     if (!options.length && ref.startsWith('product:')) options.push(fields.sport.value);
-    brief.querySelector('strong').textContent = [title,...options,countText(fields.quantity.value)].filter(Boolean).join(' · ');
+    const line = brief.querySelector('strong');
+    const details = [options.join(' · '),countText(fields.quantity.value)].filter(Boolean).join(' · ');
+    line.textContent = title;
+    if (details) {
+      const row = document.createElement('span');
+      row.textContent = details;
+      line.append(row);
+    }
+    brief.hidden = !label && !details;
   }
   function renderDesign() {
     const selected = swatches.find(s => s.dataset.color===color);
@@ -263,8 +279,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   form.addEventListener('quote:stage',event => {
     const {stage,reason} = event.detail;
-    const trigger = ['Шапка','Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Комплект','Плавающая кнопка'].includes(source) ? source : 'Страница';
-    if (stage==='open') dialog.scrollTop = 0;
+    const trigger = ['Шапка','Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Комплект','Вопросы','Плавающая кнопка'].includes(source) ? source : 'Страница';
+    if (stage==='open') {
+      dialog.scrollTop = 0;
+      if (source==='Вопросы') {
+        form.querySelector('details').open = true;
+        fields.deadline.focus();
+        fields.deadline.scrollIntoView({block:'center'});
+      }
+    }
     track('lead_'+stage,{source_block:trigger,...(reason ? {error_code:reason} : {})});
   });
   form.addEventListener('reset', () => {

@@ -17,11 +17,26 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
     <p class="collection-intro"><?=htmlspecialcharsbx($entry['V2_ANSWER'] ?: $description)?></p>
     <?php if ($kind==='catalog'): ?>
         <?php if (!$page): ?>
-            <div class="tag-groups"><?php foreach (['Виды спорта','Изделия'] as $group=>$heading): ?>
-            <h2><?=$heading?></h2><div class="filters"><?php foreach ($pages as $code=>$row):
-                if ((int)empty($row['PROPERTY_SPORT_PAGE_VALUE']) !== $group) continue; ?>
-                <a class="filter" href="/catalog/<?=rawurlencode($code)?>/"><?=htmlspecialcharsbx(($row['PROPERTY_SHORT_NAME_VALUE'] ?? '') ?: $row['NAME'])?></a>
-            <?php endforeach; ?></div><?php endforeach; ?></div>
+            <nav class="tag-groups" aria-label="Разделы каталога">
+                <?php
+                $directions=['sports'=>[], 'items'=>[]];
+                foreach ($pages as $code=>$row) {
+                    $group=empty($row['PROPERTY_SPORT_PAGE_VALUE'])?'items':'sports';
+                    $directions[$group][$code]=($row['PROPERTY_SHORT_NAME_VALUE'] ?? '') ?: $row['NAME'];
+                }
+                foreach ($directions as $group=>$choices):
+                    if (!$choices) continue;
+                    if ($group==='items'): ?>
+                        <details class="item-picker"><summary>По типу изделия <span><?=count($choices)?></span></summary>
+                    <?php endif; ?>
+                    <div class="filters" role="group" aria-label="<?=$group==='items'?'Изделия':'Виды спорта'?>">
+                        <?php foreach ($choices as $code=>$label): ?>
+                            <a class="filter" href="/catalog/<?=rawurlencode($code)?>/"><?=htmlspecialcharsbx($label)?></a>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php if ($group==='items'): ?></details><?php endif; ?>
+                <?php endforeach; ?>
+            </nav>
         <?php endif;
         $models=collectionEntries($catalog,$page?['PROPERTY_PAGES'=>$page['ID']]:[]);
         if ($models): ?>
