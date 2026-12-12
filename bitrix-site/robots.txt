@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /bitrix/admin/
+Disallow: /local/apix/
+Disallow: /bitrix/tools/
+Disallow: /*?bitrix_include_areas=
+Sitemap: https://apixsport.ru/sitemap.xml

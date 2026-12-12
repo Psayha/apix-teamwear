@@ -411,3 +411,19 @@ nav a.active,.slogan em,#contact h2 em {color:var(--spark)}
 @media (max-width:767px) {
   body:not(:has(dialog[open],input:focus,textarea:focus)) .mobile-quote:not([hidden]) {display:inline-flex;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:16px;z-index:20}
 }
+
+.hero + .sports { padding-top:clamp(24px,3vw,40px); }
+.hero + .sports > h2 { margin-top:0; }
+.hero .wall { gap:clamp(7px,.8vw,12px); }
+.tile .tag { left:10px; bottom:10px; max-width:calc(100% - 20px); z-index:1; }
+.tile::before { content:""; position:absolute; inset:45% 0 0; z-index:1; pointer-events:none; background:linear-gradient(transparent,rgba(0,0,0,.4)); }
+.tile:focus-visible { outline:0; }
+.tile:focus-visible::after { content:""; position:absolute; inset:4px; z-index:2; border:3px solid white; box-shadow:inset 0 0 0 2px #005947; }
+.sports + .ticker { margin-block:12px 0; }
+.ticker + #catalog { padding-top:20px; }
+main > .block > h2, main > .block > .faq-lead h2 { font-size:clamp(32px,3.8vw,56px); line-height:1.04; margin-top:0; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .wall .tile { transition:transform .18s ease; }
+  .wall .tile:hover { transform:translateY(-2px); }
+  .hero .wall:has(.tile:hover) { filter:drop-shadow(0 3px 4px rgba(0,0,0,.13)); }
+}

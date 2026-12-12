@@ -47,6 +47,7 @@ jobs:
           mkdir -p "$root/local" "$root/include/apix"
           rsync -r --no-perms "$stage/bitrix-site/local/" "$root/local/"
           rsync -r --no-perms --ignore-existing "$stage/bitrix-site/include/apix/" "$root/include/apix/"
+          rsync -r --no-perms "$stage/bitrix-site/robots.txt" "$stage/bitrix-site/sitemap.xml" "$stage/bitrix-site/sitemap.php" "$root/"
           for page in catalog cases product contacts production prices; do
             mkdir -p "$root/$page"
             if test -f "$root/$page/index.php" && ! test -f "$stage/previous-$page.php"; then cp "$root/$page/index.php" "$stage/previous-$page.php"; fi

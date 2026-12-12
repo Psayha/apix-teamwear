@@ -85,6 +85,13 @@ caseRail?.addEventListener('wheel', event => {
 
 
 const modal = document.querySelector('#order-modal');
+let started = false;
+function trackQuote(stage) {
+  // A tag manager can subscribe without reading form fields or page parameters.
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({event:'apix_quote_' + stage, device_group:matchMedia('(max-width:767px)').matches ? 'mobile' : 'desktop'});
+}
+modal.addEventListener('close', () => { started = false; });
 modal.querySelector('.order-close').onclick = () => modal.close();
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href="/#contact"]');
@@ -106,9 +113,20 @@ document.addEventListener('click', event => {
   form.querySelector('output').textContent = '';
   if (link.closest('.match-banner')) form.querySelector('details').open = true;
   modal.showModal();
+  trackQuote('open');
 });
 if (form) {
-  form.addEventListener('input', event => event.target.setCustomValidity?.(''));
+  form.addEventListener('input', event => {
+    event.target.setCustomValidity?.('');
+    if (!started) { started = true; trackQuote('start'); }
+  });
+  form.addEventListener('invalid', () => {
+    if (!form.dataset.reporting) {
+      trackQuote('error');
+      form.dataset.reporting = '1';
+      queueMicrotask(() => delete form.dataset.reporting);
+    }
+  }, true);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const phone = form.elements.tel;
@@ -132,11 +150,20 @@ if (form) {
       const response = await fetch(form.action, {method:'POST', body:new FormData(form), headers:{Accept:'application/json'}});
       const result = await response.json();
       output.textContent = result.message;
+      if (result.field && form.elements.namedItem(result.field)) {
+        const input = form.elements.namedItem(result.field);
+        if (input.closest('details')) input.closest('details').open = true;
+        input.setCustomValidity(result.message);
+        input.reportValidity();
+      } else {
+        trackQuote(result.ok ? 'success' : 'error');
+      }
       if (result.ok) {
         form.reset();
         form.elements.token.value = result.nextToken;
       }
     } catch {
+      trackQuote('error');
       output.textContent = 'Не удалось получить подтверждение. Попробуйте ещё раз.';
     } finally {
       button.disabled = false;
@@ -153,5 +180,8 @@ if (heroAction && 'IntersectionObserver' in window) {
     sticky.hidden = entry.boundingClientRect.bottom > 0;
   }).observe(heroAction);
 }
-if (location.hash === '#contact' || modal.querySelector('output')?.textContent.trim()) modal.showModal();
+if (location.hash === '#contact') {
+  const trigger = one('header a[href="/#contact"]');
+  if (trigger) trigger.click();
+}
 });
