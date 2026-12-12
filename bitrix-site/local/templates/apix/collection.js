@@ -305,16 +305,31 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.append(sticky);
   const actions = [...page.querySelectorAll('a[href="/#contact"]')];
   const header = document.querySelector('header');
+  const controls = [...page.querySelectorAll('button, input, a, summary, .jersey-controls, .model-frame')];
+  const footer = document.querySelector('footer');
+  const mobile = matchMedia('(max-width:767px)');
   function updateSticky() {
+    if (!mobile.matches || dialog.open) {
+      sticky.hidden = true;
+      return;
+    }
     const top = Math.max(0, header?.getBoundingClientRect().bottom || 0);
-    sticky.hidden = dialog.open || quick.getBoundingClientRect().bottom>top || actions.some(action => {
+    const hasAction = quick.getBoundingClientRect().bottom>top || actions.some(action => {
       const rect=action.getBoundingClientRect();
       return rect.top<innerHeight && rect.bottom>top;
     });
+    // Reserve the bottom band for in-page controls while they pass under the action.
+    const bottomBand = innerHeight - 80 - (parseFloat(getComputedStyle(sticky).bottom) || 12);
+    sticky.hidden = hasAction || controls.some(control => {
+      const rect = control.getBoundingClientRect();
+      return rect.bottom>bottomBand && rect.top<innerHeight && rect.width>0;
+    }) || footer?.getBoundingClientRect().top<innerHeight;
   }
   addEventListener('scroll',updateSticky,{passive:true});
   addEventListener('resize',updateSticky);
   dialog.addEventListener('close',updateSticky);
+  page.addEventListener('toggle',updateSticky,true);
+  new ResizeObserver(updateSticky).observe(page);
   updateSticky();
 
   const faq = page.querySelector('#faq');
