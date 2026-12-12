@@ -415,6 +415,8 @@ nav a.active,.slogan em,#contact h2 em {color:var(--spark)}
 .hero + .sports { padding-top:clamp(24px,3vw,40px); }
 .hero + .sports > h2 { margin-top:0; }
 .hero .wall { gap:clamp(7px,.8vw,12px); }
+.hero .tile img[src$='/basketball.webp'] { object-position:50% 8%; }
+.hero .tile img[src$='/volleyball.webp'] { object-position:50% 30%; }
 .tile .tag { left:10px; bottom:10px; max-width:calc(100% - 20px); z-index:1; }
 .tile::before { content:""; position:absolute; inset:45% 0 0; z-index:1; pointer-events:none; background:linear-gradient(transparent,rgba(0,0,0,.4)); }
 .tile:focus-visible { outline:0; }
