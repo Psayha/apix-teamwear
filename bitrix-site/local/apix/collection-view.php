@@ -29,13 +29,17 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
             </div>
         <?php endif;
         if ($page): ?>
+            <?php if ($slug==='bombery'): ?>
+            <dl class="model-specs"><div><dt>Где будет эмблема?</dt><dd>Отметьте её на фото и укажите ширину. Учтите расстояние до застёжки и кармана.</dd></div>
+            <div><dt>Нужны ли разные фамилии?</dt><dd>Если да, подготовьте список с написанием каждой фамилии и размером бомбера.</dd></div></dl>
+            <?php endif; ?>
             <section class="collection-call">
                 <div><h2><?=htmlspecialcharsbx($entry['V2_QUESTION'] ?: 'Как заказать?')?></h2>
                 <p>Приложите фото или эскиз к заявке. Если уже знаете тираж и дату, укажите их в деталях заказа.</p></div>
                 <?php collectionCTA($cta,'Категория'); ?>
             </section>
             <?php if (isset($links[$related])): ?><a class="text-action" href="<?=htmlspecialcharsbx($related)?>"><?=htmlspecialcharsbx($links[$related])?></a><?php endif; ?>
-            <?php if ($slug==='hokkey'): ?><a class="text-action" href="/cases/ice/">Хоккейный свитер в деталях</a><?php endif; ?>
+            <?php collectionWork($work); ?>
         <?php endif; ?>
     <?php elseif ($kind==='cases'): ?>
         <div class="model-grid">
@@ -51,11 +55,12 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
         <?php collectionCTA($cta,'Работы'); ?>
     <?php elseif ($kind==='prices'): ?>
         <?php $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/prices.php']); ?>
+        <?php collectionEstimate($entry,$cases); ?>
         <h2>Расчёт по изделию</h2>
         <div class="price-list"><?php apixList($catalog,'price'); ?></div>
     <?php else:
         $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/'.($kind==='production'?'factory':'address').'.php']);
-        if (isset($links[$related])): ?><a class="text-action" href="<?=$related?>"><?=$links[$related]?></a><?php endif;
+        if (isset($links[$related])): ?><a class="text-action" href="<?=htmlspecialcharsbx($related)?>"><?=htmlspecialcharsbx($links[$related])?></a><?php endif;
     endif;
     if (!empty($entry['DETAIL_TEXT'])) echo $entry['DETAIL_TEXT'];
 endif;
@@ -63,7 +68,7 @@ if (!empty($entry['ID'])) apixFaq($sourceBlock,$entry['ID'],$kind,$kind==='produ
 if ($kind==='product'): ?>
     <section class="collection-total" data-stage="summary">
         <div><h2>Ваш вариант</h2><p aria-live="polite" data-selection><?=htmlspecialcharsbx($entry['NAME'])?></p></div>
-        <div class="model-actions"><?php if ($slug==='hockey'): ?><a class="text-action" href="#try">Изменить</a><?php endif; ?>
+        <div class="model-actions"><?php if ($showSketch): ?><a class="text-action" href="#try">Изменить</a><?php endif; ?>
         <?php collectionCTA('Запросить расчёт','Итог',$entry); ?></div>
     </section>
 <?php endif; ?>

@@ -61,8 +61,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const frame = product?.querySelector('.model-frame');
   const photo = frame?.querySelector('img');
   function addSpots() {
-    if (!photo || photo.naturalWidth !== 311 || photo.naturalHeight !== 644) return;
+    if (!photo?.naturalWidth || !tabs.length) return;
+    const points = [];
     tabs.forEach(tab => {
+      const x = Number(tab.dataset.x), y = Number(tab.dataset.y);
+      if (!(x>=0 && x<=100 && y>=0 && y<=100)) return;
       const spot = document.createElement('button');
       spot.type = 'button';
       spot.className = 'jersey-point';
@@ -71,7 +74,23 @@ document.addEventListener('DOMContentLoaded', () => {
       spot.setAttribute('aria-pressed',tab.getAttribute('aria-pressed'));
       spot.onclick = () => tab.click();
       frame.append(spot);
+      points.push({spot,x,y});
     });
+    function position() {
+      const scale = Math.max(frame.clientWidth/photo.naturalWidth, frame.clientHeight/photo.naturalHeight);
+      const width = photo.naturalWidth*scale, height = photo.naturalHeight*scale;
+      const crop = parseFloat(frame.style.getPropertyValue('--crop'))/100;
+      const zoom = parseFloat(getComputedStyle(frame).getPropertyValue('--photo-scale')) || 1;
+      points.forEach(({spot,x,y}) => {
+        const left = ((frame.clientWidth-width)/2 + width*x/100)*zoom + frame.clientWidth*.32*(1-zoom);
+        const top = ((frame.clientHeight-height)*crop + height*y/100)*zoom + frame.clientHeight*.5*(1-zoom);
+        spot.hidden = left<22 || top<22 || left>frame.clientWidth-22 || top>frame.clientHeight-22;
+        spot.style.left = left+'px';
+        spot.style.top = top+'px';
+      });
+    }
+    position();
+    new ResizeObserver(position).observe(frame);
   }
   if (photo?.complete) addSpots();
   else photo?.addEventListener('load',addSpots,{once:true});
@@ -81,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     track('detail_select',{action:['shoulder','number','crest'][tab.dataset.point]});
   });
 
-  const brief = document.createElement('div');
+  const brief = document.createElement('section');
   brief.className = 'quote-brief';
   brief.innerHTML = '<strong aria-live="polite"></strong><button type="button" class="text-action">Изменить</button>';
   form.before(brief);
@@ -118,9 +137,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (digit) digit.textContent = number.value || '17';
     const hints = [!color && 'зелёный цвет',!number.value && '№ 17'].filter(Boolean);
     preview.querySelector('[data-example]').textContent = hints.length ? 'Пример — '+hints.join(' и ')+'.' : 'Номер на эскизе показан для одного игрока.';
-    const options = [color,number.value && '№ '+number.value,countText(size.value)].filter(Boolean);
+    const quantity = validSize(size.value) ? size.value : '';
+    const options = [color,number.value && '№ '+number.value,countText(quantity)].filter(Boolean);
     summary.textContent = [quick.dataset.request,...(options.length ? options : ['Цвет и номер можно выбрать позже'])].join(' · ');
-    try { sessionStorage.setItem(storageKey,JSON.stringify([color,number.value,size.value])); } catch {}
+    try { sessionStorage.setItem(storageKey,JSON.stringify([color,number.value,quantity])); } catch {}
   }
   function validSize(value) { return !value || /^[1-9][0-9]{0,5}$/.test(value); }
   function recordChange(action) {
@@ -140,9 +160,11 @@ document.addEventListener('DOMContentLoaded', () => {
       recordChange('color');
       renderDesign();
     });
+    let lastValidNumber = number.value;
     number.oninput = () => {
       const invalid = !/^[0-9]{0,2}$/.test(number.value);
-      number.value = number.value.replace(/\D/g,'').slice(0,2);
+      if (invalid) number.value = lastValidNumber;
+      else lastValidNumber = number.value;
       error.textContent = invalid ? 'Введите одну или две цифры. Другой формат укажите в комментарии.' : '';
       if (number.value) recordChange('number');
       renderDesign();
@@ -151,10 +173,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const valid = validSize(size.value);
       error.textContent = valid ? '' : 'Укажите целое количество игроков от 1 до 999999 или очистите поле.';
       size.setAttribute('aria-invalid',String(!valid));
-      if (valid) renderDesign();
+      renderDesign();
     };
     preview.querySelector('[data-clear]').onclick = () => {
-      color = number.value = size.value = error.textContent = '';
+      color = lastValidNumber = number.value = size.value = error.textContent = '';
       size.removeAttribute('aria-invalid');
       renderDesign();
     };
@@ -202,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const link = event.detail;
     if (preview && !validSize(size.value)) {
       event.preventDefault();
+      preview.querySelector('.jersey-error').textContent = 'Укажите целое количество игроков от 1 до 999999 или очистите поле.';
       size.focus();
       return;
     }
@@ -221,12 +244,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     originalSport = fields.sport.value;
     updateSport();
-    if (fields.quantity.value) form.querySelector('details').open = true;
+    if (previousContext && fields.quantity.value && !fields.quantity.checkValidity()) form.querySelector('details').open = true;
   });
   form.addEventListener('quote:stage',event => {
     const {stage,reason} = event.detail;
     const trigger = ['Шапка','Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Комплект','Плавающая кнопка'].includes(source) ? source : 'Страница';
+    if (stage==='open') dialog.scrollTop = 0;
     track('lead_'+stage,{source_block:trigger,...(reason ? {error_code:reason} : {})});
+  });
+  form.addEventListener('reset', () => {
+    previousContext = '';
+    mismatch.hidden = true;
+    fields.sport.setCustomValidity('');
+    form.querySelector('details').open = false;
+    queueMicrotask(() => { if (dialog.open) dialog.scrollTop = 0; });
   });
   if (!product) return;
   const sticky = quick.cloneNode(true);
@@ -236,13 +267,14 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.append(sticky);
   const actions = [...page.querySelectorAll('a[href="/#contact"]')];
   function updateSticky() {
-    sticky.hidden = quick.getBoundingClientRect().bottom>=0 || actions.some(action => {
+    sticky.hidden = dialog.open || quick.getBoundingClientRect().bottom>=0 || actions.some(action => {
       const rect=action.getBoundingClientRect();
       return rect.top<innerHeight && rect.bottom>0;
     });
   }
   addEventListener('scroll',updateSticky,{passive:true});
   addEventListener('resize',updateSticky);
+  dialog.addEventListener('close',updateSticky);
   updateSticky();
 
   const faq = page.querySelector('#faq');

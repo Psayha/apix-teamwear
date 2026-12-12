@@ -42,14 +42,5 @@ foreach (['hockey'=>['hokkey','ice'],'basket'=>['basketbol','court'],'football'=
     CIBlockElement::SetPropertyValuesEx($ids['product/'.$code],$blocks['product'],$props);
 }
 apixHomeProperty($blocks['product'],'V2_FAQ','Вопросы второй версии',['PROPERTY_TYPE'=>'S','MULTIPLE'=>'Y','WITH_DESCRIPTION'=>'Y','ROW_COUNT'=>3,'HINT'=>'Описание — вопрос, значение — ответ.']);
-$hockeyId=$ids['product/hockey'] ?? 0;
-if ($hockeyId && !CIBlockElement::GetProperty($blocks['product'],$hockeyId,[],['CODE'=>'V2_FAQ','EMPTY'=>'N'])->Fetch()) {
-    CIBlockElement::SetPropertyValuesEx($hockeyId,$blocks['product'],['V2_FAQ'=>[
-        ['DESCRIPTION'=>'Как подобрать размер под защиту?', 'VALUE'=>'Наденьте игровую защиту. Сравните ширину плеч и длину рукава с удобным свитером. Согласуйте с менеджером, где снять мерки для этой модели.'],
-        ['DESCRIPTION'=>'Можно ли повторить прошлый дизайн?', 'VALUE'=>'Пришлите фото спереди и со спины, количество новых игроков и нужную дату. Перед дозаказом уточним доступность ткани и возможность повторить рисунок.'],
-        ['DESCRIPTION'=>'Как обсудить пошив образца?', 'VALUE'=>'В комментарии укажите размер и что нужно проверить на образце. Менеджер уточнит стоимость и срок до запуска партии.'],
-        ['DESCRIPTION'=>'Успеем ли к турниру?', 'VALUE'=>'Укажите день, когда свитеры должны быть у команды, и город. При расчёте срока учтём согласование макета, пошив и доставку.']
-    ]]);
-}
 foreach ($blocks as $block) CIBlock::clearIblockTagCache($block);
 Option::set('main','apix_collection_v2','Y');

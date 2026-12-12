@@ -32,8 +32,8 @@
         <h2>Цвет и номер</h2>
         <p>Выберите клубный цвет. Точный оттенок и расположение номера согласуем на макете.</p>
         <div class="jersey-colors" role="group" aria-label="Цвет свитера">
-        <?php foreach (['Зелёный'=>'#115644','Синий'=>'#214fa4','Красный'=>'#ac2438','Чёрный'=>'#242629'] as $color=>$hex): ?>
-            <button type="button" aria-label="<?=$color?>" aria-pressed="false" style="--swatch:<?=$hex?>" data-color="<?=$color?>"></button>
+        <?php foreach ($colors as $color=>$hex): ?>
+            <button type="button" aria-label="<?=htmlspecialcharsbx($color)?>" aria-pressed="false" style="--swatch:<?=$hex?>" data-color="<?=htmlspecialcharsbx($color)?>"></button>
         <?php endforeach; ?>
         <span data-color-label>Цвет не выбран</span></div>
         <div class="jersey-fields">

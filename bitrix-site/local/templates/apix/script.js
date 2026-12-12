@@ -88,6 +88,7 @@ const modal = document.querySelector('#order-modal');
 let started = false;
 function trackQuote(stage, reason = '') {
   form?.dispatchEvent(new CustomEvent('quote:stage', {detail:{stage, reason}}));
+  if (document.body.classList.contains('collection-preview')) return;
   // A tag manager can subscribe without reading form fields or page parameters.
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({event:'apix_quote_' + stage, device_group:matchMedia('(max-width:767px)').matches ? 'mobile' : 'desktop'});
@@ -165,10 +166,23 @@ if (form) {
       if (result.ok) {
         form.reset();
         form.elements.token.value = result.nextToken;
+        if (modal.open && modal.querySelector('.quote-brief')) {
+          form.hidden = true;
+          modal.querySelector('.quote-brief').hidden = true;
+          const confirmed = document.createElement('p');
+          confirmed.setAttribute('role','status');
+          confirmed.textContent = 'Заявка принята. Менеджер свяжется с вами по указанному телефону.';
+          form.after(confirmed);
+          modal.addEventListener('close', () => {
+            confirmed.remove();
+            form.hidden = false;
+            modal.querySelector('.quote-brief').hidden = false;
+          }, {once:true});
+        }
       }
     } catch {
       trackQuote('error','network');
-      output.textContent = 'Не удалось получить подтверждение. Попробуйте ещё раз.';
+      output.textContent = 'Нет ответа от сервера. Данные остались в форме. Повторите отправку или позвоните нам.';
     } finally {
       button.disabled = false;
     }
@@ -184,8 +198,8 @@ if (heroAction && 'IntersectionObserver' in window) {
     sticky.hidden = entry.boundingClientRect.bottom > 0;
   }).observe(heroAction);
 }
-if (location.hash === '#contact') {
+if (location.hash === '#contact') queueMicrotask(() => {
   const trigger = one('header a[href="/#contact"]');
   if (trigger) trigger.click();
-}
+});
 });
