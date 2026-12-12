@@ -36,6 +36,13 @@ elseif ($page) {
     $title=($seo['ELEMENT_PAGE_TITLE'] ?? '') ?: $page['NAME'];
     $description=strip_tags($page['PREVIEW_TEXT'] ?: $title.'. Выберите изделия и обсудите условия пошива для команды.');
 }
+$preview = defined('APIX_COLLECTION_PREVIEW');
+if ($preview) {
+    require __DIR__.'/collection.php';
+    $seo['ELEMENT_META_TITLE'] = $entry['V2_HEADLINE'] ?: ($seo['ELEMENT_META_TITLE'] ?? '');
+    if ($entry['V2_ANSWER']) $description=$entry['V2_ANSWER'];
+    if ($kind==='product') $title=$item['NAME'].' на заказ';
+}
 $APPLICATION->SetTitle($title);
 $APPLICATION->SetPageProperty('title',($seo['ELEMENT_META_TITLE'] ?? '') ?: $title.' — APIX');
 $APPLICATION->SetPageProperty('description',($seo['ELEMENT_META_DESCRIPTION'] ?? '') ?: $description);
@@ -45,6 +52,7 @@ $crumbs = [['/', 'Главная']];
 if ($slug !== '') {
     $crumbs[] = $kind === 'cases' ? ['/cases/', 'Наши работы'] : ['/catalog/', 'Каталог'];
 }
+if ($preview && !empty($primary)) $crumbs[] = ['/catalog/'.$primary['CODE'].'/', $primary['SHORT_NAME'] ?: $primary['NAME']];
 $crumbs[] = [$canonical, $title];
 $breadcrumbs = [];
 foreach ($crumbs as $i=>[$url,$label]) {
@@ -67,7 +75,9 @@ function apixList($block,$kind,$filter=[]) {
 ?>
 <div class="apix-page" data-page-sport="<?= htmlspecialcharsbx($page['PROPERTY_SPORT_PAGE_VALUE'] ?? '') ?>"><div role="navigation" class="crumb" aria-label="Хлебные крошки"><?php foreach ($crumbs as $index=>[$url,$label]): ?>
 <?php if ($index) echo ' / '; if ($index === count($crumbs)-1): ?><span aria-current="page"><?=htmlspecialcharsbx($label)?></span><?php else: ?><a href="<?=htmlspecialcharsbx($url)?>"><?=htmlspecialcharsbx($label)?></a><?php endif; endforeach; ?></div>
-<?php if ($detail):
+<?php if ($preview): ?>
+<?php require __DIR__.'/collection-view.php'; ?>
+<?php elseif ($detail):
     $APPLICATION->IncludeComponent('bitrix:news.detail','apix',[
         'IBLOCK_TYPE'=>'apix','IBLOCK_ID'=>$kind==='cases'?$cases:$catalog,'ELEMENT_ID'=>$item['ID'],'APIX_KIND'=>$kind,
         'FIELD_CODE'=>['DETAIL_PICTURE','PREVIEW_PICTURE','DETAIL_TEXT'],'PROPERTY_CODE'=>['SPORT','CAPTION'],
@@ -99,9 +109,11 @@ $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file
 <?php else:
 $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/'.($kind==='production'?'factory':'address').'.php']);
 endif; endif;
+if (!$preview) {
 $guide = ['catalog/hokkey'=>'hockey-category','product/hockey'=>'hockey-product','cases/ice'=>'hockey-case','prices/'=>'quote-prices'][$kind.'/'.$slug] ?? '';
 if ($guide) $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/'.$guide.'.php'],false);
 require_once __DIR__.'/faq.php';
 apixFaq($detail ? ($kind==='cases'?$cases:$catalog) : $pagesId, $detail ? $item['ID'] : ($page['ID'] ?? 0), $kind);
+}
 ?></div>
 <?php require $_SERVER['DOCUMENT_ROOT'].'/bitrix/footer.php';

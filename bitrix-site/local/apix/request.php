@@ -29,6 +29,8 @@ if (!preg_match('/^\+?[0-9 ()-]+$/D',$phone) || !preg_match('/^[0-9]{10,15}$/D',
 if (field('consent',2)!=='1') finishRequest('invalid','consent');
 $quantity = field('quantity',12);
 if ($quantity !== '' && !preg_match('/^[1-9][0-9]{0,5}$/D',$quantity)) finishRequest('invalid','quantity');
+$sample = field('sample_number', 3);
+if ($sample !== '' && !preg_match('/^[0-9]{1,2}$/D', $sample)) finishRequest('invalid');
 $deadline = field('deadline',32);
 if ($deadline !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D',$deadline,$date) || !checkdate((int)$date[2],(int)$date[3],(int)$date[1]))) finishRequest('invalid','deadline');
 if (time() - ($_SESSION['APIX_REQUEST_AT'] ?? 0) < 30) { finishRequest('wait'); }
@@ -49,7 +51,7 @@ if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
     if (!move_uploaded_file($file['tmp_name'],$stored)) { finishRequest('failed'); }
 }
 $el = new CIBlockElement;
-$id = $el->Add(['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','NAME'=>$name ?: 'Заявка на пошив','PREVIEW_TEXT'=>field('comment',3000),'PREVIEW_TEXT_TYPE'=>'text','PROPERTY_VALUES'=>['PHONE'=>$phone,'SPORT'=>field('sport',60),'QUANTITY'=>$quantity,'CITY'=>field('city',120),'DEADLINE'=>$deadline,'SUBJECT'=>field('subject',250),'REFERENCE'=>field('reference',120),'SOURCE'=>field('source',120),'PAGE'=>field('page',500),'LOGO'=>isset($key)?'/local/apix/logo.php?file='.$key:'','CONSENT'=>'Да']]);
+$id = $el->Add(['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','NAME'=>$name ?: 'Заявка на пошив','PREVIEW_TEXT'=>field('comment',3000),'PREVIEW_TEXT_TYPE'=>'text','PROPERTY_VALUES'=>['PHONE'=>$phone,'COLOR'=>field('color',40),'SAMPLE_NUMBER'=>$sample,'CATEGORY_ID'=>field('category_id',12),'SPORT'=>field('sport',60),'QUANTITY'=>$quantity,'CITY'=>field('city',120),'DEADLINE'=>$deadline,'SUBJECT'=>field('subject',250),'REFERENCE'=>field('reference',120),'SOURCE'=>field('source',120),'PAGE'=>field('page',500),'LOGO'=>isset($key)?'/local/apix/logo.php?file='.$key:'','CONSENT'=>'Да']]);
 if (!$id) {
     if ($stored) { unlink($stored); }
     finishRequest('failed');

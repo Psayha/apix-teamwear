@@ -2,7 +2,7 @@
 use Bitrix\Main\Config\Option;
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 
-function apixFaq($block, $element, $staticCode = '') {
+function apixFaq($block, $element, $staticCode = '', $property='FAQ') {
     if (!$element) {
         $block=(int)Option::get('main','apix_static_id');
         if (!$block) return;
@@ -10,16 +10,17 @@ function apixFaq($block, $element, $staticCode = '') {
         if (!$page) return;
         $element=$page['ID'];
     }
-    $rows=CIBlockElement::GetProperty($block,$element,['sort'=>'asc','id'=>'asc'],['CODE'=>'FAQ']);
+    $rows=CIBlockElement::GetProperty($block,$element,['sort'=>'asc','id'=>'asc'],['CODE'=>$property]);
     $pairs=[];
     while ($row=$rows->Fetch()) {
         if (trim((string)$row['DESCRIPTION'])!=='' && trim((string)$row['VALUE'])!=='') $pairs[]=$row;
     }
+    if (!$pairs && $property==='V2_FAQ') return apixFaq($block,$element,$staticCode);
     if (!$pairs) return;
 ?>
 <section class="block" id="faq"><div class="faq-lead"><h2>Вопросы</h2>
 <a class="outline" href="/#contact" data-request="Вопрос по пошиву формы">Задать свой вопрос</a></div>
-<div class="faqs"><?php foreach ($pairs as $pair): ?>
-<details><summary><?=htmlspecialcharsbx($pair['DESCRIPTION'])?></summary><p><?=nl2br(htmlspecialcharsbx($pair['VALUE']))?></p></details>
+<div class="faqs"><?php foreach ($pairs as $index=>$pair): ?>
+<details<?=defined('APIX_COLLECTION_PREVIEW') && !$index?' open':''?>><summary><?=htmlspecialcharsbx($pair['DESCRIPTION'])?></summary><p><?=nl2br(htmlspecialcharsbx($pair['VALUE']))?></p></details>
 <?php endforeach; ?></div></section>
 <?php }

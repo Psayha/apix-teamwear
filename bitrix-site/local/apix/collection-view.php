@@ -1,0 +1,70 @@
+<?php
+if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+require_once __DIR__.'/faq.php';
+$related=$entry['V2_RELATED'];
+$links=['/production/'=>'О производстве','/prices/'=>'Стоимость пошива','/cases/'=>'Работы APIX','/cases/ice/'=>'Свитер в деталях','/cases/club/'=>'Футболка с орнаментом','/cases/court/'=>'Баскетбол в клубных цветах'];
+foreach ($pages as $code=>$row) $links['/catalog/'.$code.'/']=$row['NAME'];
+$cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
+?>
+<div class="collection" data-kind="<?=$kind?>" data-category="<?= (int)($page['ID'] ?? $primary['ID'] ?? 0) ?>" data-direction="<?=htmlspecialcharsbx($page['NAME'] ?? '')?>">
+<?php if ($detail): ?>
+    <article class="model-detail detail" data-model-id="<?=(int)$entry['ID']?>">
+        <?php require __DIR__.'/collection-detail.php'; ?>
+    </article>
+<?php else: ?>
+    <h1><?=htmlspecialcharsbx($title)?></h1>
+    <p class="collection-intro"><?=htmlspecialcharsbx($entry['V2_ANSWER'] ?: $description)?></p>
+    <?php if ($kind==='catalog'): ?>
+        <?php if (!$page): ?>
+            <div class="tag-groups"><?php foreach (['Виды спорта','Изделия'] as $group=>$heading): ?>
+            <h2><?=$heading?></h2><div class="filters"><?php foreach ($pages as $code=>$row):
+                if ((int)empty($row['PROPERTY_SPORT_PAGE_VALUE']) !== $group) continue; ?>
+                <a class="filter" href="/catalog/<?=rawurlencode($code)?>/"><?=htmlspecialcharsbx($row['NAME'])?></a>
+            <?php endforeach; ?></div><?php endforeach; ?></div>
+        <?php endif;
+        $models=collectionEntries($catalog,$page?['PROPERTY_PAGES'=>$page['ID']]:[]);
+        if ($models): ?>
+            <div class="model-grid">
+                <?php foreach ($models as $model) collectionTile($model,count($models)===1,$model===reset($models)); ?>
+            </div>
+        <?php endif;
+        if ($page): ?>
+            <section class="collection-call">
+                <div><h2><?=htmlspecialcharsbx($entry['V2_QUESTION'] ?: 'Как заказать?')?></h2>
+                <p>Приложите фото или эскиз к заявке. Если уже знаете тираж и дату, укажите их в деталях заказа.</p></div>
+                <?php collectionCTA($cta,'Категория'); ?>
+            </section>
+            <?php if (isset($links[$related])): ?><a class="text-action" href="<?=htmlspecialcharsbx($related)?>"><?=htmlspecialcharsbx($links[$related])?></a><?php endif; ?>
+            <?php if ($slug==='hokkey'): ?><a class="text-action" href="/cases/ice/">Хоккейный свитер в деталях</a><?php endif; ?>
+        <?php endif; ?>
+    <?php elseif ($kind==='cases'): ?>
+        <div class="model-grid">
+        <?php foreach (collectionEntries($cases) as $case):
+            $url='/cases/'.rawurlencode($case['CODE']).'/'; ?>
+            <article class="model-card">
+            <?php collectionMedia($case,$url,false,$case['CODE']==='ice'); ?>
+            <div class="model-copy"><h2><a href="<?=$url?>"><?=htmlspecialcharsbx($case['NAME'])?></a></h2>
+            <p><?=htmlspecialcharsbx(preg_split('/(?<=\.)\s/u',(string)$case['V2_ANSWER'])[0])?></p>
+            <a class="text-action" href="<?=$url?>">Посмотреть работу</a></div></article>
+        <?php endforeach; ?>
+        </div>
+        <?php collectionCTA($cta,'Работы'); ?>
+    <?php elseif ($kind==='prices'): ?>
+        <?php $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/prices.php']); ?>
+        <h2>Расчёт по изделию</h2>
+        <div class="price-list"><?php apixList($catalog,'price'); ?></div>
+    <?php else:
+        $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/'.($kind==='production'?'factory':'address').'.php']);
+        if (isset($links[$related])): ?><a class="text-action" href="<?=$related?>"><?=$links[$related]?></a><?php endif;
+    endif;
+    if (!empty($entry['DETAIL_TEXT'])) echo $entry['DETAIL_TEXT'];
+endif;
+if (!empty($entry['ID'])) apixFaq($sourceBlock,$entry['ID'],$kind,$kind==='product'?'V2_FAQ':'FAQ');
+if ($kind==='product'): ?>
+    <section class="collection-total" data-stage="summary">
+        <div><h2>Ваш вариант</h2><p aria-live="polite" data-selection><?=htmlspecialcharsbx($entry['NAME'])?></p></div>
+        <div class="model-actions"><?php if ($slug==='hockey'): ?><a class="text-action" href="#try">Изменить</a><?php endif; ?>
+        <?php collectionCTA('Запросить расчёт','Итог',$entry); ?></div>
+    </section>
+<?php endif; ?>
+</div>

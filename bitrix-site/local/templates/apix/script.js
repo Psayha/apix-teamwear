@@ -86,7 +86,8 @@ caseRail?.addEventListener('wheel', event => {
 
 const modal = document.querySelector('#order-modal');
 let started = false;
-function trackQuote(stage) {
+function trackQuote(stage, reason = '') {
+  form?.dispatchEvent(new CustomEvent('quote:stage', {detail:{stage, reason}}));
   // A tag manager can subscribe without reading form fields or page parameters.
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({event:'apix_quote_' + stage, device_group:matchMedia('(max-width:767px)').matches ? 'mobile' : 'desktop'});
@@ -97,6 +98,7 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a[href="/#contact"]');
   if (!link || !form) return;
   event.preventDefault();
+  if (form.querySelector('[type=submit]').disabled) return;
   const gallery = link.closest('dialog');
   if (gallery) gallery.close();
   const detail = one('.detail [data-reference]');
@@ -112,6 +114,7 @@ document.addEventListener('click', event => {
   fields.page.value = location.pathname;
   form.querySelector('output').textContent = '';
   if (link.closest('.match-banner')) form.querySelector('details').open = true;
+  if (!form.dispatchEvent(new CustomEvent('quote:prepare', {detail:link, cancelable:true}))) return;
   modal.showModal();
   trackQuote('open');
 });
@@ -120,9 +123,10 @@ if (form) {
     event.target.setCustomValidity?.('');
     if (!started) { started = true; trackQuote('start'); }
   });
-  form.addEventListener('invalid', () => {
+  form.addEventListener('invalid', event => {
+    if (event.target.closest('details')) event.target.closest('details').open = true;
     if (!form.dataset.reporting) {
-      trackQuote('error');
+      trackQuote('error','validation');
       form.dataset.reporting = '1';
       queueMicrotask(() => delete form.dataset.reporting);
     }
@@ -156,14 +160,14 @@ if (form) {
         input.setCustomValidity(result.message);
         input.reportValidity();
       } else {
-        trackQuote(result.ok ? 'success' : 'error');
+        trackQuote(result.ok ? 'success' : 'error',result.ok ? '' : 'server');
       }
       if (result.ok) {
         form.reset();
         form.elements.token.value = result.nextToken;
       }
     } catch {
-      trackQuote('error');
+      trackQuote('error','network');
       output.textContent = 'Не удалось получить подтверждение. Попробуйте ещё раз.';
     } finally {
       button.disabled = false;

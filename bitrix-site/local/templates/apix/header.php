@@ -7,10 +7,17 @@
   <title><?php $APPLICATION->ShowTitle(); ?></title>
   <?php
   \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/script.js');
+  $preview = ($_GET['apix_preview'] ?? '') === '2' && $GLOBALS['USER']->IsAdmin();
+  if ($preview) {
+      define('APIX_COLLECTION_PREVIEW', true);
+      header('Cache-Control: private, no-store');
+      \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH.'/collection.css');
+      \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/collection.js');
+  }
   $APPLICATION->ShowHead();
   ?>
 </head>
-<body>
+<body<?= $preview ? ' class="collection-preview"' : '' ?>>
 <div id="panel"><?php $APPLICATION->ShowPanel(); ?></div>
 <?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
     "AREA_FILE_SHOW" => "file",

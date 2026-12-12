@@ -1,0 +1,276 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const page = document.querySelector('.collection');
+  const dialog = document.querySelector('#order-modal');
+  const form = dialog?.querySelector('form');
+  if (!form) return;
+  const fields = form.elements;
+  const product = page?.dataset.kind === 'product' ? page.querySelector('[data-model-id]') : null;
+  const quick = product?.querySelector('.model-intro .btn');
+  const preview = document.querySelector('#try');
+  const size = document.querySelector('#team-size');
+  const number = document.querySelector('#sample-number');
+  const swatches = [...document.querySelectorAll('[data-color]')];
+  const storageKey = 'apix:design:' + product?.dataset.modelId;
+  let color = '';
+  let source = '';
+  let previousContext = '';
+  let previewTracked = false;
+  const track = (event, data = {}) => {
+    window.dataLayer ||= [];
+    window.dataLayer.push({
+      event, device_group: matchMedia('(max-width:767px)').matches ? 'mobile' : 'desktop',
+      ...(product ? {product_id: product.dataset.modelId} : {}), ...data
+    });
+  };
+
+  document.querySelectorAll('a[href^="/"]').forEach(link => {
+    if (/^\/(?:$|(?:catalog|cases|prices|contacts|production|product)\/)/.test(link.pathname)
+        && link.hash !== '#contact' && !link.closest('#panel')) {
+      const url = new URL(link.href);
+      url.searchParams.set('apix_preview','2');
+      link.href = url.href;
+    }
+  });
+  document.querySelectorAll('[data-plan]').forEach(link => link.textContent = 'Рассчитать этот комплект');
+
+  document.querySelectorAll('[data-gallery]').forEach(gallery => {
+    const button = gallery.querySelector('.view-toggle');
+    if (!button) return;
+    button.addEventListener('click', () => {
+      const second = gallery.classList.toggle('alternate');
+      button.setAttribute('aria-pressed',String(second));
+      button.textContent = second ? 'Первый вид' : 'Другой вид';
+      track('detail_select',{action:'photo'});
+    });
+    let x,y;
+    gallery.addEventListener('touchstart', event => {
+      x = event.touches[0].clientX;
+      y = event.touches[0].clientY;
+    },{passive:true});
+    gallery.addEventListener('touchend', event => {
+      const dx = Math.abs(event.changedTouches[0].clientX - x);
+      const dy = Math.abs(event.changedTouches[0].clientY - y);
+      if (dx > 50 && dx > 1.6 * dy) {
+        if (event.cancelable) event.preventDefault();
+        button.click();
+      }
+    },{passive:false});
+  });
+
+  const tabs = [...document.querySelectorAll('.point-tabs button')];
+  const frame = product?.querySelector('.model-frame');
+  const photo = frame?.querySelector('img');
+  function addSpots() {
+    if (!photo || photo.naturalWidth !== 311 || photo.naturalHeight !== 644) return;
+    tabs.forEach(tab => {
+      const spot = document.createElement('button');
+      spot.type = 'button';
+      spot.className = 'jersey-point';
+      spot.dataset.point = tab.dataset.point;
+      spot.setAttribute('aria-label',tab.textContent);
+      spot.setAttribute('aria-pressed',tab.getAttribute('aria-pressed'));
+      spot.onclick = () => tab.click();
+      frame.append(spot);
+    });
+  }
+  if (photo?.complete) addSpots();
+  else photo?.addEventListener('load',addSpots,{once:true});
+  tabs.forEach(tab => tab.onclick = () => {
+    document.querySelectorAll('[data-point]').forEach(el => el.setAttribute('aria-pressed',String(el.dataset.point===tab.dataset.point)));
+    document.querySelector('.point-text').textContent = tab.dataset.hint;
+    track('detail_select',{action:['shoulder','number','crest'][tab.dataset.point]});
+  });
+
+  const brief = document.createElement('div');
+  brief.className = 'quote-brief';
+  brief.innerHTML = '<strong aria-live="polite"></strong><button type="button" class="text-action">Изменить</button>';
+  form.before(brief);
+  const change = brief.querySelector('button');
+  const extra = {};
+  for (const name of ['sample_number','color','category_id']) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    form.append(input);
+    extra[name] = input;
+  }
+  const summary = page?.querySelector('[data-selection]');
+  const players = new Intl.PluralRules('ru');
+  function countText(value) {
+    if (!value) return '';
+    return value+' '+({one:'игрок',few:'игрока',many:'игроков'}[players.select(+value)] || 'игроков');
+  }
+  function showBrief() {
+    const ref = fields.reference.value;
+    const label = fields.subject.value;
+    const title = ref.startsWith('cases:') ? 'По примеру работы «'+label+'»' :
+      ref.startsWith('plan:') ? 'Комплект «'+label+'»' : label || 'Расчёт командной формы';
+    const options = [extra.color.value,extra.sample_number.value && '№ '+extra.sample_number.value].filter(Boolean);
+    if (!options.length && ref.startsWith('product:')) options.push(fields.sport.value);
+    brief.querySelector('strong').textContent = [title,...options,countText(fields.quantity.value)].filter(Boolean).join(' · ');
+  }
+  function renderDesign() {
+    const selected = swatches.find(s => s.dataset.color===color);
+    swatches.forEach(s => s.setAttribute('aria-pressed',String(s===selected)));
+    preview.querySelector('[data-color-label]').textContent = color || 'Цвет не выбран';
+    preview.querySelector('#shirt-color')?.setAttribute('fill',selected?.style.getPropertyValue('--swatch') || '#115644');
+    const digit = preview.querySelector('#shirt-number');
+    if (digit) digit.textContent = number.value || '17';
+    const hints = [!color && 'зелёный цвет',!number.value && '№ 17'].filter(Boolean);
+    preview.querySelector('[data-example]').textContent = hints.length ? 'Пример — '+hints.join(' и ')+'.' : 'Номер на эскизе показан для одного игрока.';
+    const options = [color,number.value && '№ '+number.value,countText(size.value)].filter(Boolean);
+    summary.textContent = [quick.dataset.request,...(options.length ? options : ['Цвет и номер можно выбрать позже'])].join(' · ');
+    try { sessionStorage.setItem(storageKey,JSON.stringify([color,number.value,size.value])); } catch {}
+  }
+  function validSize(value) { return !value || /^[1-9][0-9]{0,5}$/.test(value); }
+  function recordChange(action) {
+    if (!previewTracked) track('preview_change',{action});
+    previewTracked = true;
+  }
+  if (preview) {
+    try {
+      const [savedColor,savedNumber,savedSize] = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+      if (swatches.some(s => s.dataset.color===savedColor)) color = savedColor;
+      if (/^[0-9]{1,2}$/.test(savedNumber)) number.value = savedNumber;
+      if (savedSize && validSize(savedSize)) size.value = savedSize;
+    } catch {}
+    const error = preview.querySelector('.jersey-error');
+    swatches.forEach(s => s.onclick = () => {
+      color = color===s.dataset.color ? '' : s.dataset.color;
+      recordChange('color');
+      renderDesign();
+    });
+    number.oninput = () => {
+      const invalid = !/^[0-9]{0,2}$/.test(number.value);
+      number.value = number.value.replace(/\D/g,'').slice(0,2);
+      error.textContent = invalid ? 'Введите одну или две цифры. Другой формат укажите в комментарии.' : '';
+      if (number.value) recordChange('number');
+      renderDesign();
+    };
+    size.oninput = () => {
+      const valid = validSize(size.value);
+      error.textContent = valid ? '' : 'Укажите целое количество игроков от 1 до 999999 или очистите поле.';
+      size.setAttribute('aria-invalid',String(!valid));
+      if (valid) renderDesign();
+    };
+    preview.querySelector('[data-clear]').onclick = () => {
+      color = number.value = size.value = error.textContent = '';
+      size.removeAttribute('aria-invalid');
+      renderDesign();
+    };
+    renderDesign();
+  }
+  const mismatch = document.createElement('div');
+  mismatch.className = 'quote-conflict';
+  mismatch.hidden = true;
+  mismatch.innerHTML = '<p>Модель относится к другому виду спорта.</p><button type="button" class="text-action">Вернуть спорт</button><button type="button" class="text-action">Убрать изделие</button>';
+  fields.sport.closest('label').after(mismatch);
+  let originalSport = '';
+  const updateSport = () => {
+    const conflict = fields.reference.value.startsWith('product:') && originalSport && fields.sport.value!==originalSport;
+    mismatch.hidden = !conflict;
+    fields.sport.setCustomValidity(conflict ? 'Верните исходный вид спорта или уберите изделие.' : '');
+    showBrief();
+  };
+  mismatch.firstElementChild.nextElementSibling.onclick = () => {
+    fields.sport.value = originalSport;
+    updateSport();
+  };
+  mismatch.lastElementChild.onclick = () => {
+    fields.subject.value = fields.reference.value = extra.color.value = extra.sample_number.value = '';
+    updateSport();
+  };
+  fields.sport.addEventListener('change',updateSport);
+  fields.quantity.addEventListener('input', () => {
+    if (preview && fields.reference.value===quick.dataset.reference && validSize(fields.quantity.value)) {
+      size.value = fields.quantity.value;
+      renderDesign();
+    }
+    showBrief();
+  });
+  change.onclick = () => {
+    if (preview && fields.reference.value===quick.dataset.reference) {
+      dialog.close();
+      preview.scrollIntoView({block:'start'});
+      swatches[0].focus({preventScroll:true});
+    } else {
+      form.querySelector('details').open = true;
+      fields.quantity.focus();
+    }
+  };
+  form.addEventListener('quote:prepare', event => {
+    const link = event.detail;
+    if (preview && !validSize(size.value)) {
+      event.preventDefault();
+      size.focus();
+      return;
+    }
+    source = link.dataset.origin || (link.closest('header') ? 'Шапка' : link.dataset.plan ? 'Комплект' : fields.source.value);
+    fields.source.value = source;
+    if (product && fields.reference.value===quick.dataset.reference) fields.subject.value = quick.dataset.request;
+    if (!fields.subject.value && page?.dataset.direction) fields.subject.value = page.dataset.direction;
+    extra.category_id.value = page?.dataset.category || '';
+    const key = fields.reference.value || fields.subject.value;
+    if (previousContext!==key) fields.quantity.value = '';
+    previousContext = key;
+    extra.color.value = extra.sample_number.value = '';
+    if (preview && fields.reference.value===quick.dataset.reference) {
+      fields.quantity.value = size.value;
+      extra.color.value = color;
+      extra.sample_number.value = number.value;
+    }
+    originalSport = fields.sport.value;
+    updateSport();
+    if (fields.quantity.value) form.querySelector('details').open = true;
+  });
+  form.addEventListener('quote:stage',event => {
+    const {stage,reason} = event.detail;
+    const trigger = ['Шапка','Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Комплект','Плавающая кнопка'].includes(source) ? source : 'Страница';
+    track('lead_'+stage,{source_block:trigger,...(reason ? {error_code:reason} : {})});
+  });
+  if (!product) return;
+  const sticky = quick.cloneNode(true);
+  sticky.classList.add('mobile-quote');
+  sticky.dataset.origin = 'Плавающая кнопка';
+  sticky.hidden = true;
+  document.body.append(sticky);
+  const actions = [...page.querySelectorAll('a[href="/#contact"]')];
+  function updateSticky() {
+    sticky.hidden = quick.getBoundingClientRect().bottom>=0 || actions.some(action => {
+      const rect=action.getBoundingClientRect();
+      return rect.top<innerHeight && rect.bottom>0;
+    });
+  }
+  addEventListener('scroll',updateSticky,{passive:true});
+  addEventListener('resize',updateSticky);
+  updateSticky();
+
+  const faq = page.querySelector('#faq');
+  if (faq) faq.dataset.stage='faq';
+  const watched = new Map();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const heading = entry.target;
+      clearTimeout(watched.get(heading));
+      if (!entry.isIntersecting || document.hidden) continue;
+      watched.set(heading,setTimeout(() => {
+        if (document.hidden) return;
+        track('section_view',{section:heading.closest('[data-stage]').dataset.stage});
+        observer.unobserve(heading);
+        watched.delete(heading);
+      },1000));
+    }
+  });
+  let viewed = false;
+  function watchView() {
+    if (!document.hidden && !viewed) { track('product_view'); viewed=true; }
+    for (const [heading,timer] of watched) {
+      clearTimeout(timer);
+      observer.unobserve(heading);
+      if (!document.hidden) observer.observe(heading);
+    }
+  }
+  page.querySelectorAll('[data-stage] h2').forEach(heading => watched.set(heading,null));
+  document.addEventListener('visibilitychange',watchView);
+  watchView();
+});
