@@ -403,3 +403,11 @@ nav a.active,.slogan em,#contact h2 em {color:var(--spark)}
 .apix-not-found h1{font-size:clamp(32px,4vw,60px)}
 .apix-not-found p{max-width:48ch;margin-bottom:26px}
 #reviews .review[hidden],#catalog .product[hidden]{display:none}
+
+#order-modal form details,#order-modal form output {grid-column:1/-1}
+#order-modal form summary {cursor:pointer;padding:12px 0;font-weight:600}
+#order-modal form details label {margin:10px 0}
+.mobile-quote {display:none}
+@media (max-width:767px) {
+  body:not(:has(dialog[open],input:focus,textarea:focus)) .mobile-quote:not([hidden]) {display:inline-flex;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:16px;z-index:20}
+}

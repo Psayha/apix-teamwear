@@ -51,7 +51,7 @@ function apixList($block,$kind,$filter=[]) {
     ]);
 }
 ?>
-<div class="apix-page"><div class="crumb"><a href="/">Главная</a> / <?= htmlspecialcharsbx($title) ?></div>
+<div class="apix-page" data-page-sport="<?= htmlspecialcharsbx($page['PROPERTY_SPORT_PAGE_VALUE'] ?? '') ?>"><div class="crumb"><a href="/">Главная</a> / <?= htmlspecialcharsbx($title) ?></div>
 <?php if ($detail):
     $APPLICATION->IncludeComponent('bitrix:news.detail','apix',[
         'IBLOCK_TYPE'=>'apix','IBLOCK_ID'=>$kind==='cases'?$cases:$catalog,'ELEMENT_ID'=>$item['ID'],'APIX_KIND'=>$kind,

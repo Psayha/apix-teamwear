@@ -9,7 +9,7 @@ foreach ($arResult['ITEMS'] as $item):
     $image = htmlspecialcharsbx($item['PREVIEW_PICTURE']['SRC'] ?? '');
     $href = ($arParams['APIX_KIND'] === 'cases' ? '/cases/' : '/product/').rawurlencode($item['CODE']).'/';
     if ($arParams['APIX_KIND'] === 'price'): ?>
-<div><small><?= $sport ?></small><h3><a href="<?= $href ?>"><?= $name ?></a></h3><a class="outline" href="/#contact" data-request="<?= $name ?>">Рассчитать</a></div>
+<div><small><?= $sport ?></small><h3><a href="<?= $href ?>"><?= $name ?></a></h3><a class="outline" href="/#contact" data-reference="product:<?= $id ?>" data-sport-request="<?= $sport ?>" data-request="<?= $name ?>">Рассчитать</a></div>
 <?php elseif ($arParams['APIX_KIND'] === 'cases'): ?>
 <a class="case" id="<?= $this->GetEditAreaId($id) ?>" href="<?= $href ?>"><img src="<?= $image ?>" alt="<?= $name ?>" loading="lazy" width="640" height="800">
 <div><small><?= $sport ?> / Фото APIX</small><h3><?= $name ?></h3></div></a>

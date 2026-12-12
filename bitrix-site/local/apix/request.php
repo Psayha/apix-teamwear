@@ -2,6 +2,12 @@
 require $_SERVER['DOCUMENT_ROOT'].'/bitrix/modules/main/include/prolog_before.php';
 use Bitrix\Main\Config\Option;
 function finishRequest($state) {
+    if (strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
+        $messages = ['ok'=>'Заявка принята.', 'invalid'=>'Проверьте телефон, согласие и формат приложенного файла.', 'wait'=>'Повторите отправку через 30 секунд.', 'failed'=>'Не удалось сохранить заявку. Повторите позже.'];
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok'=>$state==='ok', 'message'=>$messages[$state], 'nextToken'=>$state==='ok' ? bin2hex(random_bytes(16)) : null], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     $_SESSION['APIX_REQUEST_STATUS'] = $state;
     $from = parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH);
     $safe = is_string($from) && preg_match('~^/(?:$|(?:product|catalog|cases|contacts|prices|production)/(?:[a-z0-9-]+/)?)$~D', $from);
@@ -15,7 +21,12 @@ function field($name, $max) {
 }
 $name = field('name',120);
 $phone = field('tel',25);
-if (!$name || !preg_match('/^\+?[\d\s()\-]{10,22}$/D',$phone) || !field('consent',1)) { finishRequest('invalid'); }
+$token = field('token',33);
+if (!preg_match('/^[a-f0-9]{32}$/D',$token)) finishRequest('invalid');
+if (isset($_SESSION['APIX_SUBMITTED'][$token])) finishRequest('ok');
+if (!preg_match('/^\+?[0-9 ()-]+$/D',$phone) || !preg_match('/^[0-9]{10,15}$/D',preg_replace('/\D/','',$phone)) || field('consent',2)!=='1') finishRequest('invalid');
+$quantity = field('quantity',12);
+if ($quantity !== '' && !preg_match('/^[1-9][0-9]{0,5}$/D',$quantity)) finishRequest('invalid');
 if (time() - ($_SESSION['APIX_REQUEST_AT'] ?? 0) < 30) { finishRequest('wait'); }
 if (!\Bitrix\Main\Loader::includeModule('iblock')) { finishRequest('failed'); }
 $block = (int)Option::get('main','apix_requests_id');
@@ -34,11 +45,13 @@ if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
     if (!move_uploaded_file($file['tmp_name'],$stored)) { finishRequest('failed'); }
 }
 $el = new CIBlockElement;
-$id = $el->Add(['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','NAME'=>$name,'PREVIEW_TEXT'=>field('comment',3000),'PREVIEW_TEXT_TYPE'=>'text','PROPERTY_VALUES'=>['PHONE'=>$phone,'SPORT'=>field('sport',60),'QUANTITY'=>field('quantity',40),'LOGO'=>isset($key)?'/local/apix/logo.php?file='.$key:'','CONSENT'=>'Да']]);
+$id = $el->Add(['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','NAME'=>$name ?: 'Заявка на пошив','PREVIEW_TEXT'=>field('comment',3000),'PREVIEW_TEXT_TYPE'=>'text','PROPERTY_VALUES'=>['PHONE'=>$phone,'SPORT'=>field('sport',60),'QUANTITY'=>$quantity,'CITY'=>field('city',120),'DEADLINE'=>field('deadline',10),'SUBJECT'=>field('subject',250),'REFERENCE'=>field('reference',120),'SOURCE'=>field('source',120),'PAGE'=>field('page',500),'LOGO'=>isset($key)?'/local/apix/logo.php?file='.$key:'','CONSENT'=>'Да']]);
 if (!$id) {
     if ($stored) { unlink($stored); }
     finishRequest('failed');
 }
+$_SESSION['APIX_SUBMITTED'][$token] = true;
+$_SESSION['APIX_SUBMITTED'] = array_slice($_SESSION['APIX_SUBMITTED'], -64, null, true);
 $_SESSION['APIX_REQUEST_AT'] = time();
 $to = COption::GetOptionString('main','email_from');
 if (check_email($to)) {

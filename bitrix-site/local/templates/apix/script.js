@@ -58,14 +58,6 @@ if (steps) {
   update();
 }
 const form = one('#contact form');
-if (form) {
-  const sport = new URLSearchParams(location.search).get('sport') || form.dataset.sport;
-  if ([...form.elements.sport.options].some(option => option.value === sport)) form.elements.sport.value = sport;
-  all('[data-plan]').forEach(link => link.onclick = () => form.elements.comment.value = 'Комплект «'+link.dataset.plan+'»');
-  const item = new URLSearchParams(location.search).get('item');
-  if (item) form.elements.comment.value = item;
-
-}
 all('.thumbs button').forEach(button => button.onclick = () => one('.large img').src = button.querySelector('img').src);
 all('.sizes,.zoom').forEach(button => button.onclick = () => {
   const dialog = one('dialog');
@@ -100,12 +92,66 @@ document.addEventListener('click', event => {
   event.preventDefault();
   const gallery = link.closest('dialog');
   if (gallery) gallery.close();
-  const subject = link.dataset.request || link.dataset.plan || gallery?.querySelector('h2')?.textContent;
-  if (subject && !form.elements.comment.value.includes(subject)) {
-    form.elements.comment.value = [form.elements.comment.value, subject].filter(Boolean).join(' — ');
-  }
-  if (link.dataset.sportRequest) form.elements.sport.value = link.dataset.sportRequest;
+  const detail = one('.detail [data-reference]');
+  const galleryLabel = gallery?.querySelector('h2')?.textContent.trim();
+  const context = link.dataset.reference ? link : detail;
+  const sport = link.dataset.sportRequest || context?.dataset.sportRequest ||
+    one('.apix-page')?.dataset.pageSport || galleryLabel || '';
+  const fields = form.elements;
+  fields.sport.value = [...fields.sport.options].some(option => option.value === sport) ? sport : '';
+  fields.subject.value = link.dataset.plan || link.dataset.request || galleryLabel || context?.dataset.request || '';
+  fields.reference.value = link.dataset.plan ? 'plan:' + link.dataset.plan : context?.dataset.reference || '';
+  fields.source.value = gallery ? 'Коллаж' : link.closest('header') ? 'Шапка' : link.textContent.trim();
+  fields.page.value = location.pathname;
+  form.querySelector('output').textContent = '';
+  if (link.closest('.match-banner')) form.querySelector('details').open = true;
   modal.showModal();
 });
+if (form) {
+  form.addEventListener('input', event => event.target.setCustomValidity?.(''));
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const phone = form.elements.tel;
+    if (!/^\+?[0-9 ()-]+$/.test(phone.value.trim()) || !/^\d{10,15}$/.test(phone.value.replace(/\D/g,''))) {
+      phone.setCustomValidity('Введите номер телефона из 10–15 цифр.');
+      phone.reportValidity();
+      return;
+    }
+    const logo = form.elements.logo;
+    if (logo.files[0]?.size > 5 * 1024 * 1024) {
+      form.querySelector('details').open = true;
+      logo.setCustomValidity('Выберите файл размером до 5 МБ.');
+      logo.reportValidity();
+      return;
+    }
+    const button = form.querySelector('[type=submit]');
+    if (button.disabled) return;
+    button.disabled = true;
+    const output = form.querySelector('output');
+    try {
+      const response = await fetch(form.action, {method:'POST', body:new FormData(form), headers:{Accept:'application/json'}});
+      const result = await response.json();
+      output.textContent = result.message;
+      if (result.ok) {
+        form.reset();
+        form.elements.token.value = result.nextToken;
+      }
+    } catch {
+      output.textContent = 'Не удалось получить подтверждение. Попробуйте ещё раз.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+const heroAction = one('.hero .actions a[href="/#contact"]');
+if (heroAction && 'IntersectionObserver' in window) {
+  const sticky = heroAction.cloneNode(true);
+  sticky.classList.add('mobile-quote');
+  sticky.hidden = true;
+  document.body.append(sticky);
+  new IntersectionObserver(([entry]) => {
+    sticky.hidden = entry.boundingClientRect.bottom > 0;
+  }).observe(heroAction);
+}
 if (location.hash === '#contact' || modal.querySelector('output')?.textContent.trim()) modal.showModal();
 });

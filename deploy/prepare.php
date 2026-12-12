@@ -22,7 +22,7 @@ foreach (['catalog'=>'Экипировка APIX','cases'=>'Работы APIX','r
     $id=$block ? (int)$block['ID'] : $ib->Add(['ACTIVE'=>'Y','NAME'=>$name,'CODE'=>$code,'IBLOCK_TYPE_ID'=>'apix','SITE_ID'=>['s1'],'GROUP_ID'=>[1=>'X',2=>$kind==='requests'?'D':'R']]);
     if (!$id) { throw new RuntimeException($ib->LAST_ERROR); }
     Option::set('main',$code.'_id',(string)$id);
-    $fields=$kind==='requests'?['PHONE'=>'Телефон','SPORT'=>'Вид спорта','QUANTITY'=>'Количество','LOGO'=>'Приватная ссылка на логотип','CONSENT'=>'Согласие']:['SPORT'=>'Вид спорта','CAPTION'=>'Подпись фото'];
+    $fields=$kind==='requests'?['PHONE'=>'Телефон','SPORT'=>'Вид спорта','QUANTITY'=>'Количество','LOGO'=>'Приватная ссылка на логотип','CONSENT'=>'Согласие','CITY'=>'Город доставки','DEADLINE'=>'Дата готовности','SUBJECT'=>'Изделие, комплект или работа','REFERENCE'=>'Идентификатор','SOURCE'=>'Источник кнопки','PAGE'=>'Страница обращения']:['SPORT'=>'Вид спорта','CAPTION'=>'Подпись фото'];
     foreach ($fields as $key=>$label) {
         if (CIBlockProperty::GetList([],['IBLOCK_ID'=>$id,'CODE'=>$key])->Fetch()) { continue; }
         $prop=new CIBlockProperty;
@@ -68,6 +68,15 @@ if (Option::get('main', 'apix_removed_demo_types_v1') !== 'Y') {
         }
     }
     Option::set('main', 'apix_removed_demo_types_v1', 'Y');
+}
+
+// Update the original buttons only when their editable fragment still matches.
+$heroFile = $_SERVER['DOCUMENT_ROOT'].'/include/apix/hero.php';
+$hero = file_get_contents($heroFile);
+$oldActions = '<div class="actions"><a class="btn" href="/catalog/">Смотреть каталог <span class="arr">→</span></a><a class="ul" href="/cases/">Форма в игре</a></div>';
+$newActions = '<div class="actions"><a class="btn" href="/#contact">Узнать цену и срок</a><a class="ul" href="/catalog/">Смотреть каталог</a></div>';
+if (strpos($hero, $oldActions) !== false && file_put_contents($heroFile, str_replace($oldActions, $newActions, $hero), LOCK_EX) === false) {
+    throw new RuntimeException('Unable to update hero buttons');
 }
 
 if (($argv[2] ?? '') === 'activate') {
