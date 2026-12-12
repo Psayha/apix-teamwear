@@ -33,6 +33,21 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.querySelectorAll('[data-plan]').forEach(link => link.textContent = 'Рассчитать этот комплект');
 
+  // Replace only the original mismatched training illustration. Keep editor overrides.
+  const training = document.querySelector('#prices img.kit-photo[src$="/team-wall/media/training.webp"]');
+  if (training?.parentElement.querySelector('[data-plan="Тренировка"]')) {
+    const set = document.createElement('div');
+    set.className = 'kit-photo kit-set';
+    for (const [file, alt] of [['jersey','Футболка'],['shorts','Шорты']]) {
+      const photo = document.createElement('img');
+      photo.src = training.src.replace('training.webp','kit-'+file+'.webp');
+      photo.alt = alt;
+      photo.loading = 'lazy';
+      set.append(photo);
+    }
+    training.replaceWith(set);
+  }
+
   document.querySelectorAll('[data-gallery]').forEach(gallery => {
     const button = gallery.querySelector('.view-toggle');
     if (!button) return;
@@ -266,10 +281,12 @@ document.addEventListener('DOMContentLoaded', () => {
   sticky.hidden = true;
   document.body.append(sticky);
   const actions = [...page.querySelectorAll('a[href="/#contact"]')];
+  const header = document.querySelector('header');
   function updateSticky() {
-    sticky.hidden = dialog.open || quick.getBoundingClientRect().bottom>=0 || actions.some(action => {
+    const top = Math.max(0, header?.getBoundingClientRect().bottom || 0);
+    sticky.hidden = dialog.open || quick.getBoundingClientRect().bottom>top || actions.some(action => {
       const rect=action.getBoundingClientRect();
-      return rect.top<innerHeight && rect.bottom>0;
+      return rect.top<innerHeight && rect.bottom>top;
     });
   }
   addEventListener('scroll',updateSticky,{passive:true});

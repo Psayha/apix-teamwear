@@ -14,7 +14,7 @@ $description = ['catalog'=>'Выберите экипировку по виду 
 $pagesId = (int)Option::get('main','apix_pages_id');
 $pages = [];
 if ($kind === 'catalog' && $pagesId) {
-    $rows = CIBlockElement::GetList(['SORT'=>'ASC','ID'=>'ASC'], ['IBLOCK_ID'=>$pagesId,'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y'], false, false, ['ID','NAME','CODE','PREVIEW_TEXT','PROPERTY_SPORT_PAGE']);
+    $rows = CIBlockElement::GetList(['SORT'=>'ASC','ID'=>'ASC'], ['IBLOCK_ID'=>$pagesId,'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y'], false, false, ['ID','NAME','CODE','PREVIEW_TEXT','PROPERTY_SPORT_PAGE','PROPERTY_SHORT_NAME']);
     while ($row=$rows->Fetch()) $pages[$row['CODE']]=$row;
 }
 $page = $pages[$slug] ?? null;

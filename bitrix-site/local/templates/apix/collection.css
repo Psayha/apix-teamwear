@@ -35,7 +35,7 @@
 .model-specs div {border-top:1px solid var(--edge);padding:18px 0}
 .model-specs dt {font-size:18px;font-weight:650}
 .model-specs dd {margin:8px 0 0;color:#41534d;line-height:1.55}
-.model-top:has(.model-gallery:empty),.work-sample:not(:has(.work-photo)) {grid-template-columns:1fr}
+.model-top:not(:has(.model-media,.point-tabs)),.work-sample:not(:has(.work-photo)) {grid-template-columns:1fr}
 .model-top:not(:has(.model-media)) .model-intro {order:-1}
 .collection-preview #order-modal [hidden],.jersey-point[hidden] {display:none!important}
 .collection-preview #order-modal .order-close {position:sticky;top:0;z-index:1;background:white;margin-right:0}
@@ -98,7 +98,20 @@
 .model-wide .model-frame {aspect-ratio:1.13}
 .model-wide .model-actions {justify-content:start;gap:22px}
 .collection .tag-groups h2 {font-size:25px;margin-top:24px}
-.collection .filter {min-height:44px}
+.collection .filter {min-height:44px;display:inline-flex;align-items:center}
+.collection .filters {gap:8px}
+.collection .direction-question {font:620 clamp(20px,1.9vw,28px)/1.28 'Golos Text',sans-serif;letter-spacing:-.02em;text-transform:none;text-wrap:pretty;margin:26px 0 0}
+.collection .direction-question + p {margin-top:8px}
+.collection .model-copy .tile-measure {margin-top:0;font-size:15px}
+.collection .model-compare summary {cursor:pointer;min-height:48px;display:flex;align-items:center}
+.collection .model-compare .model-specs {margin:0}
+.collection-preview .prices .kit-set {display:flex;justify-content:center;gap:4%;padding:4% 5% 7%;margin-inline:0;align-items:center;background:#edf2f0}
+.collection-preview .kit-set img {width:44%;height:100%;object-fit:contain}
+.collection-preview .prices article:nth-child(2) li::marker {color:white}
+.collection-preview .prices .kit-photo[src$="/court.webp"] {object-position:center 14%}
+.collection-preview .prices .outline {min-height:44px;display:inline-flex;align-items:center}
+.collection-preview .collection .faq-lead a {margin-top:16px;min-height:44px;display:inline-flex;align-items:center}
+.collection-preview :is(.crumb a,.collection .filter,.collection .text-action):focus-visible {outline:3px solid #00614b;outline-offset:3px}
 .collection .price-list {margin-top:24px}
 .collection #prices {padding:24px 0 60px}
 .collection #prices>h2,.collection #prices>p:first-of-type {display:none}

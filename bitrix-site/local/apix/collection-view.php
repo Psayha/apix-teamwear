@@ -13,13 +13,14 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
     </article>
 <?php else: ?>
     <h1><?=htmlspecialcharsbx($title)?></h1>
+    <?php if ($page && $entry['V2_QUESTION']): ?><h2 class="direction-question"><?=htmlspecialcharsbx($entry['V2_QUESTION'])?></h2><?php endif; ?>
     <p class="collection-intro"><?=htmlspecialcharsbx($entry['V2_ANSWER'] ?: $description)?></p>
     <?php if ($kind==='catalog'): ?>
         <?php if (!$page): ?>
             <div class="tag-groups"><?php foreach (['Виды спорта','Изделия'] as $group=>$heading): ?>
             <h2><?=$heading?></h2><div class="filters"><?php foreach ($pages as $code=>$row):
                 if ((int)empty($row['PROPERTY_SPORT_PAGE_VALUE']) !== $group) continue; ?>
-                <a class="filter" href="/catalog/<?=rawurlencode($code)?>/"><?=htmlspecialcharsbx($row['NAME'])?></a>
+                <a class="filter" href="/catalog/<?=rawurlencode($code)?>/"><?=htmlspecialcharsbx(($row['PROPERTY_SHORT_NAME_VALUE'] ?? '') ?: $row['NAME'])?></a>
             <?php endforeach; ?></div><?php endforeach; ?></div>
         <?php endif;
         $models=collectionEntries($catalog,$page?['PROPERTY_PAGES'=>$page['ID']]:[]);
@@ -27,6 +28,19 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
             <div class="model-grid">
                 <?php foreach ($models as $model) collectionTile($model,count($models)===1,$model===reset($models)); ?>
             </div>
+            <?php if ($page && count($models)>1): ?>
+            <details class="model-compare">
+                <summary>Сравнить модели</summary>
+                <dl class="model-specs">
+                    <?php foreach ($models as $model):
+                        $guide=array_filter([$model['V2_FIT'] ?? '',$model['V2_MEASURE'] ?? '',$model['V2_COMPOSITION'] ?? '']);
+                        if (!$guide && empty($model['V2_ANSWER'])) continue; ?>
+                        <div><dt><a class="text-action" href="/product/<?=rawurlencode($model['CODE'])?>/"><?=htmlspecialcharsbx($model['NAME'])?></a></dt>
+                        <dd><?=htmlspecialcharsbx($guide?implode(' ',$guide):$model['V2_ANSWER'])?></dd></div>
+                    <?php endforeach; ?>
+                </dl>
+            </details>
+            <?php endif; ?>
         <?php endif;
         if ($page): ?>
             <?php if ($slug==='bombery'): ?>
@@ -34,7 +48,7 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
             <div><dt>Нужны ли разные фамилии?</dt><dd>Если да, подготовьте список с написанием каждой фамилии и размером бомбера.</dd></div></dl>
             <?php endif; ?>
             <section class="collection-call">
-                <div><h2><?=htmlspecialcharsbx($entry['V2_QUESTION'] ?: 'Как заказать?')?></h2>
+                <div><h2><?= $models?'Пошив для команды':'Пошив по вашему образцу' ?></h2>
                 <p>Приложите фото или эскиз к заявке. Если уже знаете тираж и дату, укажите их в деталях заказа.</p></div>
                 <?php collectionCTA($cta,'Категория'); ?>
             </section>

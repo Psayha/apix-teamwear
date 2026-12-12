@@ -83,6 +83,7 @@ function collectionTile($model, $wide, $eager) {
             <div class="eyebrow"><?=htmlspecialcharsbx(implode(' · ',(array)$model['SPORT']))?> / На заказ</div>
             <h2><a href="<?=$url?>"><?=htmlspecialcharsbx($model['NAME'])?></a></h2>
             <p><?=htmlspecialcharsbx($wide?$model['V2_ANSWER']:preg_split('/(?<=\.)\s/u',(string)$model['V2_ANSWER'])[0])?></p>
+            <?php if ($wide && !empty($model['V2_MEASURE'])): ?><p class="tile-measure"><strong>Замеры.</strong> <?=htmlspecialcharsbx($model['V2_MEASURE'])?></p><?php endif; ?>
             <div class="model-actions"><a class="text-action" href="<?=$url?>">Посмотреть детали</a>
                 <?php collectionCTA('Узнать цену и срок','Плитка',$model); ?>
             </div>
