@@ -22,7 +22,7 @@ $mapped=!empty($entry['V2_PHOTO_ID']) && $entry['V2_PHOTO_ID']==$entry['PREVIEW_
             <button type="button" aria-pressed="<?=$index?'false':'true'?>" data-point="<?=$index?>" data-x="<?=$mapped?$x:-1?>" data-y="<?=$y?>" data-hint="<?=htmlspecialcharsbx($hint)?>"><?=$label?></button>
             <?php endforeach; ?>
         </div>
-        <p class="point-text" aria-live="polite"><?=$points[0][1]?></p>
+        <p class="point-text" aria-live="polite"><?=htmlspecialcharsbx($points[0][1])?></p>
         <?php endif; ?>
     </div>
     <div class="model-intro">

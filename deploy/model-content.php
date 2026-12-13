@@ -53,29 +53,8 @@ if ($hockeyId && modelContentEmpty($blocks['product'],$hockeyId,'V2_FAQ')) {
     // Address a single property by ID. Leave all other product properties intact.
     CIBlockElement::SetPropertyValues($hockeyId,$blocks['product'],$questions,$faqId);
     if (modelContentEmpty($blocks['product'],$hockeyId,'V2_FAQ')) {
-        $definition=CIBlockProperty::GetByID($faqId,$blocks['product'])->Fetch();
-        $row=CIBlockElement::GetProperty($blocks['product'],$hockeyId,['sort'=>'asc'],['ID'=>$faqId])->Fetch();
-        fwrite(STDERR, 'APIX FAQ check '.json_encode([
-            'matches'=>($definition['CODE'] ?? '')==='V2_FAQ',
-            'active'=>$definition['ACTIVE'] ?? null,'multiple'=>$definition['MULTIPLE'] ?? null,
-            'row'=>(bool)$row,'saved'=>!empty($row['VALUE'])
-        ]).PHP_EOL);
         throw new RuntimeException('FAQ seed did not persist');
     }
-}
-if ($hockeyId && modelContentEmpty($blocks['product'],$hockeyId,'V2_POINTS')) {
-    CIBlockElement::SetPropertyValuesEx($hockeyId,$blocks['product'],[
-        'V2_PHOTO_ID'=>$hockeyRow['PREVIEW_PICTURE'],
-        'V2_POINTS'=>[
-            ['DESCRIPTION'=>'Плечо|42|27','VALUE'=>'Снимайте мерки вместе с защитой. Проверьте ширину плеч и свободу движения, когда руки вытянуты вперёд.'],
-            ['DESCRIPTION'=>'Номер|22|41','VALUE'=>'На этом свитере номер повторяется на рукаве. Для команды подготовьте список номеров и отметьте, где их разместить.'],
-            ['DESCRIPTION'=>'Эмблема|72|44','VALUE'=>'Прикрепите файл эмблемы и укажите желаемую ширину. На макете проверим её положение на груди.']
-        ],
-        'V2_COLORS'=>[
-            ['DESCRIPTION'=>'Зелёный','VALUE'=>'#115644'],['DESCRIPTION'=>'Синий','VALUE'=>'#214fa4'],
-            ['DESCRIPTION'=>'Красный','VALUE'=>'#ac2438'],['DESCRIPTION'=>'Чёрный','VALUE'=>'#242629']
-        ]
-    ]);
 }
 $guides=[
     'hockey'=>['Измерьте ширину привычного свитера под проймами и длину рукава. Сверьте посадку поверх защиты.','Отметьте номера на спине и рукаве, укажите место для эмблемы.'],

@@ -28,9 +28,6 @@ if (!$home) throw new RuntimeException('Home page missing');
 $fields=[
     'FACTORY_TITLE'=>['Производство • Заголовок','Своё производство в Чебоксарах'],
     'FACTORY_LEAD'=>['Производство • Введение','Командные цвета переходят с макета на ткань. Номера, фамилии и эмблему согласуем до пошива.'],
-    'FACTORY_INFO'=>['Производство • Особенности',['Посадка'=>'Размеры игроков и состав комплекта.','Швы'=>'Крой с учётом движений в игре.','Нанесение'=>'Место эмблемы, номера и фамилии.','Дозаказ'=>'Состав партии для новых игроков.']],
-    'FABRICS'=>['Производство • Ткани',['Джерси'=>'Для игровых футболок','Микросетка'=>'Для вентиляционных вставок','Софтшелл'=>'Для верхнего слоя','Футер'=>'Для костюмов и худи']],
-    'SEWING_SERVICES'=>['Производство • Услуги',['Нанесение на одежду'=>'Эмблемы, игровые номера и фамилии. Обсудим размещение на футболках, худи, ветровках и другой командной одежде.','Производство для брендов'=>'Расскажите о коллекции, составе партии и желаемой дате выпуска. По этим данным обсудим пошив под вашей маркой.']],
     'PLANS_TITLE'=>['Комплекты • Заголовок','Сколько стоит'],
     'PLANS_LEAD'=>['Комплекты • Текст','Рассчитаем стоимость по ткани, нанесению и количеству комплектов.'],
     'CLUB_TITLE'=>['Баннер • Заголовок','Заказываете на весь клуб?'],
@@ -47,13 +44,8 @@ $fields=[
 ];
 $props=[];
 foreach ($fields as $code=>[$name,$value]) {
-    $multi=is_array($value);
-    apixHomeProperty($static,$code,$name,['PROPERTY_TYPE'=>'S','MULTIPLE'=>$multi?'Y':'N','WITH_DESCRIPTION'=>$multi?'Y':'N',
-        'HINT'=>$multi?'В описании укажите заголовок, в значении — текст.':'','COL_COUNT'=>60,'ROW_COUNT'=>$multi || $code==='MAP_URL'?3:1]);
-    if (!modelContentEmpty($static,$home['ID'],$code)) continue;
-    if ($multi) {
-        foreach ($value as $label=>$text) $props[$code][]=['DESCRIPTION'=>$label,'VALUE'=>$text];
-    } else $props[$code]=$value;
+    apixHomeProperty($static,$code,$name,['PROPERTY_TYPE'=>'S','COL_COUNT'=>60,'ROW_COUNT'=>$code==='MAP_URL'?3:1]);
+    if (modelContentEmpty($static,$home['ID'],$code)) $props[$code]=$value;
 }
 foreach (['FACTORY_PHOTO'=>'Производство • Фото цеха','PRINT_PHOTO'=>'Производство • Фото нанесения','CLUB_PHOTO'=>'Баннер • Фото команды'] as $code=>$name) {
     apixHomeProperty($static,$code,$name,['PROPERTY_TYPE'=>'F','FILE_TYPE'=>'jpg,jpeg,png,webp']);
