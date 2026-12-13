@@ -35,22 +35,34 @@ foreach (['OPTIONS'=>'Варианты изделия','PHOTO_ID'=>'ID сним�
         }]);
 }
 function modelContentEmpty($block,$id,$code) {
-    $rows=CIBlockElement::GetProperty($block,$id,[],['CODE'=>$code]);
+    $rows=CIBlockElement::GetProperty($block,$id,['sort'=>'asc','id'=>'asc'],['CODE'=>$code]);
     while ($row=$rows->Fetch()) if (trim((string)$row['VALUE'])!=='') return false;
     return true;
 }
 $hockeyRow=CIBlockElement::GetList([],['IBLOCK_ID'=>$blocks['product'],'=CODE'=>'hockey'],false,false,['ID','PREVIEW_PICTURE'])->Fetch();
 $hockeyId=(int)($hockeyRow['ID'] ?? 0);
+// Repair installations where the previous catalog import finished without the FAQ field.
+$faqId=apixHomeProperty($blocks['product'],'V2_FAQ','Вопросы второй версии',['PROPERTY_TYPE'=>'S','MULTIPLE'=>'Y','WITH_DESCRIPTION'=>'Y','ROW_COUNT'=>3,'HINT'=>'Описание — вопрос, значение — ответ.']);
 if ($hockeyId && modelContentEmpty($blocks['product'],$hockeyId,'V2_FAQ')) {
-    CIBlockElement::SetPropertyValuesEx($hockeyId,$blocks['product'],['V2_FAQ'=>[
+    $questions=[
         ['DESCRIPTION'=>'Как подобрать размер под защиту?', 'VALUE'=>'Наденьте игровую защиту. Сравните ширину плеч и длину рукава с удобным свитером. Согласуйте с менеджером, где снять мерки для этой модели.'],
         ['DESCRIPTION'=>'Можно ли повторить прошлый дизайн?', 'VALUE'=>'Пришлите фото спереди и со спины, количество новых игроков и нужную дату. Перед дозаказом уточним доступность ткани и возможность повторить рисунок.'],
         ['DESCRIPTION'=>'Как обсудить пошив образца?', 'VALUE'=>'В комментарии укажите размер и что нужно проверить на образце. Менеджер уточнит стоимость и срок до запуска партии.'],
         ['DESCRIPTION'=>'Успеем ли к турниру?', 'VALUE'=>'Укажите день, когда свитеры должны быть у команды, и город. При расчёте срока учтём согласование макета, пошив и доставку.']
-    ]]);
+    ];
+    // Address a single property by ID. Leave all other product properties intact.
+    CIBlockElement::SetPropertyValues($hockeyId,$blocks['product'],$questions,$faqId);
+    if (modelContentEmpty($blocks['product'],$hockeyId,'V2_FAQ')) {
+        $definition=CIBlockProperty::GetByID($faqId,$blocks['product'])->Fetch();
+        $row=CIBlockElement::GetProperty($blocks['product'],$hockeyId,['sort'=>'asc'],['ID'=>$faqId])->Fetch();
+        fwrite(STDERR, 'APIX FAQ check '.json_encode([
+            'matches'=>($definition['CODE'] ?? '')==='V2_FAQ',
+            'active'=>$definition['ACTIVE'] ?? null,'multiple'=>$definition['MULTIPLE'] ?? null,
+            'row'=>(bool)$row,'saved'=>!empty($row['VALUE'])
+        ]).PHP_EOL);
+        throw new RuntimeException('FAQ seed did not persist');
+    }
 }
-
-if ($hockeyId && modelContentEmpty($blocks['product'],$hockeyId,'V2_FAQ')) throw new RuntimeException('FAQ seed did not persist');
 if ($hockeyId && modelContentEmpty($blocks['product'],$hockeyId,'V2_POINTS')) {
     CIBlockElement::SetPropertyValuesEx($hockeyId,$blocks['product'],[
         'V2_PHOTO_ID'=>$hockeyRow['PREVIEW_PICTURE'],
