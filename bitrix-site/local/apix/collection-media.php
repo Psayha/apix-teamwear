@@ -13,7 +13,7 @@ function collectionImage($id, $alt, $eager=false) {
     echo '<img src="'.$src.'"'.$set.' width="'.(int)$file['WIDTH'].'" height="'.(int)$file['HEIGHT'].'" alt="'.htmlspecialcharsbx($alt).'" '.($eager?'fetchpriority="high"':'loading="lazy"').'>';
 }
 
-function collectionMedia($row, $path, $eager, $zoom=false) {
+function collectionMedia($row, $path, $eager, $zoom=false, $tile=false) {
     $first=$row['PREVIEW_PICTURE'] ?: $row['DETAIL_PICTURE'];
     if (!$first) return;
     $second=$row['DETAIL_PICTURE'];
@@ -43,7 +43,7 @@ function collectionMedia($row, $path, $eager, $zoom=false) {
         </div>
         <?php if ($path): ?></a><?php endif; ?>
         <?php if ($hasSecond && !empty($row['CAPTION'])): ?><span class="frame-caption"><?=htmlspecialcharsbx($row['CAPTION'])?></span><?php endif; ?>
-        <?php if ($hasSecond):
+        <?php if ($hasSecond && !$tile):
             $label=match ($b['ORIGINAL_NAME']) {
                 'hockey.webp','football.webp','basketball.webp'=>'В игре',
                 'back.webp'=>'Вид сзади',

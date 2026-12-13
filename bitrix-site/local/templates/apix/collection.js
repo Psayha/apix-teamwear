@@ -28,30 +28,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (firstBreak?.previousSibling?.textContent.trim()==='ФОРМА,') firstBreak.replaceWith(' ');
 
   document.querySelectorAll('a[href^="/"]').forEach(link => {
-    if (/^\/(?:$|(?:catalog|cases|prices|contacts|production|product)\/)/.test(link.pathname)
+    if (/^\/(?:$|(?:catalog|cases|prices|contacts|production|product|privacy|cookies|consent|details)\/)/.test(link.pathname)
         && link.hash !== '#contact' && !link.closest('#panel')) {
       const url = new URL(link.href);
       url.searchParams.set('apix_preview','2');
       link.href = url.href;
     }
   });
-  document.querySelectorAll('[data-plan]').forEach(link => link.textContent = 'Рассчитать этот комплект');
-
-  // Replace only the original mismatched training illustration. Keep editor overrides.
-  const training = document.querySelector('#prices img.kit-photo[src$="/team-wall/media/training.webp"]');
-  if (training?.parentElement.querySelector('[data-plan="Тренировка"]')) {
-    const set = document.createElement('div');
-    set.className = 'kit-photo kit-set';
-    for (const [file, alt] of [['jersey','Футболка'],['shorts','Шорты']]) {
-      const photo = document.createElement('img');
-      photo.src = training.src.replace('training.webp','kit-'+file+'.webp');
-      photo.alt = alt;
-      photo.loading = 'lazy';
-      set.append(photo);
-    }
-    training.replaceWith(set);
-  }
-
   document.querySelectorAll('[data-gallery]').forEach(gallery => {
     const button = gallery.querySelector('.view-toggle');
     if (!button) return;
@@ -265,7 +248,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!fields.subject.value && page?.dataset.direction) fields.subject.value = page.dataset.direction;
     extra.category_id.value = page?.dataset.category || '';
     const key = fields.reference.value || fields.subject.value;
-    if (previousContext!==key) fields.quantity.value = '';
+    if (previousContext!==key) {
+      fields.quantity.value = '';
+      form.querySelector('details').open = !!link.closest('.match-banner');
+    }
     previousContext = key;
     extra.color.value = extra.sample_number.value = '';
     if (preview && fields.reference.value===quick.dataset.reference) {
@@ -279,8 +265,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   form.addEventListener('quote:stage',event => {
     const {stage,reason} = event.detail;
-    const trigger = ['Шапка','Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Комплект','Вопросы','Плавающая кнопка'].includes(source) ? source : 'Страница';
+    const trigger = ['Шапка','Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Комплект','Клуб','Вопросы','Плавающая кнопка'].includes(source) ? source : 'Страница';
     if (stage==='open') {
+      if (source==='Клуб') form.querySelector('details').open = true;
       dialog.scrollTop = 0;
       if (source==='Вопросы') {
         form.querySelector('details').open = true;

@@ -83,12 +83,17 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
         </div>
         <?php collectionCTA($cta,'Работы'); ?>
     <?php elseif ($kind==='prices'): ?>
-        <?php $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/prices.php']); ?>
+        <?php require __DIR__.'/plans.php'; ?>
         <?php collectionEstimate($entry,$cases); ?>
         <h2>Расчёт по изделию</h2>
         <div class="price-list"><?php apixList($catalog,'price'); ?></div>
     <?php else:
-        $APPLICATION->IncludeComponent('bitrix:main.include','',['AREA_FILE_SHOW'=>'file','PATH'=>'/include/apix/'.($kind==='production'?'factory':'address').'.php']);
+        if ($kind==='production') require __DIR__.'/workshop.php';
+        else {
+            apixEditStatic('home','Адрес и карта');
+            require __DIR__.'/location.php';
+            collectionCTA($cta,'Контакты');
+        }
         if (isset($links[$related])): ?><a class="text-action" href="<?=htmlspecialcharsbx($related)?>"><?=htmlspecialcharsbx($links[$related])?></a><?php endif;
     endif;
     if (!empty($entry['DETAIL_TEXT'])) echo $entry['DETAIL_TEXT'];

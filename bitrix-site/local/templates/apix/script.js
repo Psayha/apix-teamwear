@@ -189,7 +189,7 @@ if (form) {
   });
 }
 const heroAction = one('.hero .actions a[href="/#contact"]');
-if (heroAction && 'IntersectionObserver' in window) {
+if (heroAction && !document.body.classList.contains('collection-preview') && 'IntersectionObserver' in window) {
   const sticky = heroAction.cloneNode(true);
   sticky.classList.add('mobile-quote');
   sticky.hidden = true;

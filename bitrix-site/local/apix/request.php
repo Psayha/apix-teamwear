@@ -4,7 +4,7 @@ use Bitrix\Main\Config\Option;
 function finishRequest($state, $field = '') {
     if (strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
         $messages = ['ok'=>'Заявка принята.', 'invalid'=>'Проверьте телефон, согласие и формат приложенного файла.', 'wait'=>'Повторите отправку через 30 секунд.', 'failed'=>'Не удалось сохранить заявку. Повторите позже.'];
-        $errors = ['tel'=>'Введите номер телефона из 10–15 цифр.', 'consent'=>'Подтвердите согласие на обработку данных.', 'quantity'=>'Введите целое число от 1 до 999999.', 'deadline'=>'Укажите существующую дату.', 'logo'=>'Выберите PNG, JPEG или PDF размером до 5 МБ.'];
+        $errors = ['email'=>'Проверьте адрес электронной почты.', 'tel'=>'Введите номер телефона из 10–15 цифр.', 'consent'=>'Подтвердите согласие на обработку данных.', 'quantity'=>'Введите целое число от 1 до 999999.', 'deadline'=>'Укажите существующую дату.', 'logo'=>'Выберите PNG, JPEG или PDF размером до 5 МБ.'];
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(['ok'=>$state==='ok', 'field'=>$field, 'message'=>$errors[$field] ?? $messages[$state], 'nextToken'=>$state==='ok' ? bin2hex(random_bytes(16)) : null], JSON_UNESCAPED_UNICODE);
         exit;
@@ -20,12 +20,17 @@ function field($name, $max) {
     $value = $_POST[$name] ?? '';
     return is_string($value) ? mb_substr(trim($value), 0, $max) : '';
 }
+$email=field('email',181);
+if ($email!=='' && (strlen($email)>180 || !filter_var($email,FILTER_VALIDATE_EMAIL))) finishRequest('invalid','email');
+$revision=field('consent_rev',20)==='2026-12-12'?'2026-12-12':'';
 $name = field('name',120);
 $phone = field('tel',25);
 $token = field('token',33);
 if (!preg_match('/^[a-f0-9]{32}$/D',$token)) finishRequest('invalid');
 if (isset($_SESSION['APIX_SUBMITTED'][$token])) finishRequest('ok');
-if (!preg_match('/^\+?[0-9 ()-]+$/D',$phone) || !preg_match('/^[0-9]{10,15}$/D',preg_replace('/\D/','',$phone))) finishRequest('invalid','tel');
+$digits=preg_replace('/\D/','',$phone);
+if (!preg_match('/^\+?[0-9 ()-]+$/D',$phone) || !preg_match('/^[0-9]{10,15}$/D',$digits)
+    || (str_starts_with($phone,'+7') && strlen($digits)!==11)) finishRequest('invalid','tel');
 if (field('consent',2)!=='1') finishRequest('invalid','consent');
 $quantity = field('quantity',12);
 if ($quantity !== '' && !preg_match('/^[1-9][0-9]{0,5}$/D',$quantity)) finishRequest('invalid','quantity');
@@ -51,7 +56,7 @@ if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
     if (!move_uploaded_file($file['tmp_name'],$stored)) { finishRequest('failed'); }
 }
 $el = new CIBlockElement;
-$id = $el->Add(['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','NAME'=>$name ?: 'Заявка на пошив','PREVIEW_TEXT'=>field('comment',3000),'PREVIEW_TEXT_TYPE'=>'text','PROPERTY_VALUES'=>['PHONE'=>$phone,'COLOR'=>field('color',40),'SAMPLE_NUMBER'=>$sample,'CATEGORY_ID'=>field('category_id',12),'SPORT'=>field('sport',60),'QUANTITY'=>$quantity,'CITY'=>field('city',120),'DEADLINE'=>$deadline,'SUBJECT'=>field('subject',250),'REFERENCE'=>field('reference',120),'SOURCE'=>field('source',120),'PAGE'=>field('page',500),'LOGO'=>isset($key)?'/local/apix/logo.php?file='.$key:'','CONSENT'=>'Да']]);
+$id = $el->Add(['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','NAME'=>$name ?: 'Заявка на пошив','PREVIEW_TEXT'=>field('comment',3000),'PREVIEW_TEXT_TYPE'=>'text','PROPERTY_VALUES'=>['PHONE'=>$phone,'EMAIL'=>$email,'CONSENT_REV'=>$revision,'CONSENT_AT'=>date('c'),'COLOR'=>field('color',40),'SAMPLE_NUMBER'=>$sample,'CATEGORY_ID'=>field('category_id',12),'SPORT'=>field('sport',60),'QUANTITY'=>$quantity,'CITY'=>field('city',120),'DEADLINE'=>$deadline,'SUBJECT'=>field('subject',250),'REFERENCE'=>field('reference',120),'SOURCE'=>field('source',120),'PAGE'=>field('page',500),'LOGO'=>isset($key)?'/local/apix/logo.php?file='.$key:'','CONSENT'=>'Да']]);
 if (!$id) {
     if ($stored) { unlink($stored); }
     finishRequest('failed');

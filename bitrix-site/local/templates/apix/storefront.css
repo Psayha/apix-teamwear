@@ -1,0 +1,188 @@
+/* Shared 1440 px content grid. Bitrix panel and editor dialogs keep their own styles. */
+body.collection-preview {--home-inset:max(var(--gutter),calc((100% - 1440px)/2));--rule:#dfe6e2;--forest:#005947;--ink:#131d1a;--cut:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+body.collection-preview :is(.utility-bar,.apix-header,.apix-bottom,main) {padding-inline:var(--home-inset)}
+body.collection-preview .apix-page {max-width:none}
+body.collection-preview :is(main,header,footer,.utility-bar,#order-modal) a:hover {text-decoration:none}
+body.collection-preview :is(.text-action,.ul,.faq-lead a.outline) {text-decoration:none;border:0;background:linear-gradient(currentColor,currentColor) left calc(50% + .81em)/100% 1px no-repeat}
+body.collection-preview :is(main,header,footer) :is(.text-action,.ul):hover {text-decoration:underline;text-underline-offset:5px;background-image:none}
+body.collection-preview :is(main,header,footer,.cookie-note) .btn,
+body.collection-preview #order-modal form .btn,body.collection-preview .mobile-quote,
+body.collection-preview .apix-header .catalog-open {display:inline-flex;align-items:center;justify-content:center;gap:10px;font:550 15px/1.3 'Golos Text',sans-serif;min-height:46px;color:white;background:#005947;letter-spacing:0;border:0;padding:12px 21px;clip-path:var(--cut);border-radius:4px;text-transform:none;transition:background .16s ease}
+body.collection-preview :is(main,header,footer,.cookie-note) .btn:is(:hover,:focus-visible),body.collection-preview #order-modal form .btn:hover,body.collection-preview .mobile-quote:hover {color:white;background:#003f33;transform:none}
+body.collection-preview :is(main,header,footer,.cookie-note,#order-modal) :is(.btn,.catalog-open):focus-visible {outline:none;box-shadow:inset 0 0 0 3px #8cdac3}
+body.collection-preview :is(.apix-header,.cookie-note,.map-area) [hidden],body.collection-preview .cookie-note[hidden] {display:none}
+.utility-bar {display:flex;align-items:center;gap:26px;font-size:13px;font-weight:450;color:#44534f;min-height:37px;background:#f3f5f4}
+.utility-bar>div {display:flex;gap:28px;margin-right:auto}
+.utility-bar a:hover,.apix-header a:not(.btn):hover,.apix-header a[aria-current],.utility-bar a[aria-current] {color:var(--forest)}
+header.apix-header {display:block;height:auto;background:white;color:var(--ink);border-bottom:1px solid var(--rule);z-index:24;backdrop-filter:none}
+.brand-row {display:flex;align-items:center;gap:clamp(16px,1.9vw,34px);height:78px}
+.brand-sign {display:inline-flex;align-items:center;gap:16px}
+.brand-sign img {width:clamp(98px,8vw,116px);height:auto;display:block}
+.brand-sign span {padding-left:15px;border-left:1px solid #cbd6d1;color:#384943;font-size:13px;font-weight:500;line-height:1.22}
+.brand-phone {font-size:clamp(16px,1.35vw,22px);font-weight:620;white-space:nowrap;letter-spacing:-.03em}
+body.collection-preview .apix-header .catalog-open {background:#14362f;padding-inline:18px}
+body.collection-preview .apix-header .catalog-open:is([aria-expanded=true],:hover) {background:#005947}
+.apix-header .catalog-search {display:flex;align-items:center;flex:1;min-width:0;border-radius:5px;border:1px solid #d6dfdb;padding:0;background:#f7f9f8;gap:0}
+.catalog-search:focus-within {box-shadow:0 0 0 1px var(--forest)}
+.apix-header .catalog-search input {width:100%;height:44px;padding:0 0 0 16px;font:400 15px 'Golos Text',sans-serif;outline:0;border:0;background:none;min-width:0}
+.apix-header .catalog-search button,.panel-top button {background:none;border:0;display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--forest)}
+.apix-header .featured-row {display:flex;align-items:center;justify-content:space-between;overflow:auto;gap:28px;scrollbar-width:thin;color:#20332d;border-top:1px solid #edf1ef;font-weight:550;font-size:15px}
+.featured-row a {display:flex;align-items:center;min-height:45px;white-space:nowrap;border-bottom:2px solid transparent}
+.featured-row a:is(:hover,[aria-current]) {border-color:var(--forest)}
+.apix-header #home-nav {display:none}
+.catalog-panel,.apix-header #home-nav.open {position:absolute;inset:100% 0 auto;background:white;box-shadow:0 24px 32px #071a161c;border-block:1px solid var(--rule);padding:12px var(--home-inset) 28px;max-height:calc(100dvh - 200px);overflow:auto;overscroll-behavior:contain}
+.panel-top {display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:600}
+.panel-top button {font:400 28px/1 'Golos Text',sans-serif}
+.panel-links {display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:32px;margin-top:12px}
+.panel-links strong {display:block;font:600 13px/1.5 'Golos Text',sans-serif;color:var(--forest);text-transform:uppercase;letter-spacing:.07em;padding-block:12px;border-top:1px solid var(--rule)}
+.panel-items>div {columns:2;column-gap:24px}
+.panel-links a,.footer-index>div:not(.footer-id)>a,.footer-items>div a {display:block;font-size:15px;line-height:1.3;padding:8px 0;break-inside:avoid}
+.panel-links a:hover,.footer-index a:not(.btn):hover,.footer-law a:hover {color:var(--forest);text-decoration:underline!important;text-underline-offset:4px}
+
+body.collection-preview #order-modal {clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);border-radius:7px}
+body.collection-preview #order-modal #contact form select[name=sport] {appearance:none;padding-right:44px;background:white url("data:image/svg+xml,%3Csvg viewBox='0 0 16 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m2 2 6 6 6-6' fill='none' stroke='%2315342c' stroke-width='1.7'/%3E%3C/svg%3E") right 16px center / 14px auto no-repeat}
+body.collection-preview #order-modal form summary::after {margin-right:15px}
+#order-modal form .agree a,#order-modal .policy-link,.cookie-note a {color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+#order-modal form .policy-link {font-size:13px;margin:-12px 0 4px 27px;align-self:start}
+#order-modal form .agree {display:flex}
+body.collection-preview #order-modal .order-close {margin-right:-6px}
+body.collection-preview .steps .step-ic {border:0;clip-path:none}
+body.collection-preview .steps .step-ic svg {width:26px;height:26px;stroke-width:1.6}
+body.collection-preview .hero + .sports {display:block;padding:36px 0 0;border:0}
+body.collection-preview .sports h2 {margin-bottom:20px;font-size:clamp(28px,2.7vw,42px)}
+body.collection-preview .sports .strip {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+body.collection-preview .sports .sportlink {position:relative;align-items:end;min-height:clamp(120px,11vw,180px);color:white;background:#15342c;clip-path:var(--cut);padding:16px}
+body.collection-preview .sports .sportlink :is(img,svg) {display:block;transition:scale .3s ease}
+body.collection-preview .sports .sportlink::before {content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,#071912bd);z-index:0}
+body.collection-preview .sports .sportlink b {position:relative;z-index:1;font:italic 730 clamp(19px,1.7vw,26px)/1.1 'Exo 2',sans-serif;color:white;text-decoration:none}
+body.collection-preview .wall:hover .tile img {opacity:1}
+body.collection-preview .sports .sportlink[href*="/basketbol/"] img {object-position:center 12%}
+body.collection-preview .sports .sportlink:hover img {scale:1.05}
+body.collection-preview .sports .sportlink:focus-visible {box-shadow:inset 0 0 0 3px #87dbb2}
+body.collection-preview .sports .sportlink .pad-icon {width:36%;height:56%;top:10%;right:12%}
+
+body.collection-preview #catalog .products {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(250px,22vw,342px);gap:16px;overflow:visible}
+#catalog .products .product:first-child,#catalog .products .product:nth-child(4) {grid-column:span 2}
+#catalog .products .product {position:relative;isolation:isolate;overflow:hidden;clip-path:var(--cut);background:#eff3f0}
+#catalog .products .product .model-media,#catalog .products .product .model-frame {position:absolute;inset:0;height:100%;aspect-ratio:auto}
+#catalog .products .product .model-media a::after {content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#071a16bf);pointer-events:none}
+#catalog .products .product .frame-caption {max-width:52%;font-size:11px}
+body.collection-preview #catalog .products .product h3 {position:absolute;bottom:20px;left:20px;right:16px;color:white;font:italic 730 clamp(21px,1.9vw,32px)/1.08 'Exo 2',sans-serif;margin:0;text-wrap:balance}
+#catalog .products .product small {display:none}
+#catalog .products .model-frame img.kit-shirt {object-position:85% center;padding:3%}
+#catalog .products .product:has(.kit-shirt):not(:has(.alternate)) h3 {color:#14362f;max-width:40%;bottom:32px;left:30px;font-size:clamp(24px,2.6vw,42px)}
+#catalog .products .product:has(.kit-shirt):not(:has(.alternate)) .model-media a::after {display:none}
+#catalog .products .product:focus-within {box-shadow:inset 0 0 0 4px var(--forest)}
+.bento-all {display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,2vw,32px);background:#005947;color:white;clip-path:var(--cut)}
+.bento-all span {font:italic 720 clamp(24px,2.25vw,36px)/1.05 'Exo 2',sans-serif}
+.bento-all:is(:hover,:focus-visible) {background:#14362f;color:white}
+body.collection-preview #catalog .assort-box {padding:0;background:white;margin-top:clamp(36px,4.4vw,70px)}
+.direction-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.direction-photo {position:relative;isolation:isolate;display:flex;align-items:end;height:clamp(112px,10vw,155px);overflow:hidden;clip-path:var(--cut);margin-bottom:12px;background:#15342c}
+.direction-photo img,.direction-photo::before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.direction-photo::before {content:"";background:linear-gradient(transparent,#061913ba);z-index:-1}
+.direction-photo img {scale:1.26}
+.direction-photo img[src$="/hood.webp"] {object-position:center 65%}
+.direction-photo h4 {margin:16px;font:italic 700 clamp(19px,1.55vw,24px)/1.1 'Exo 2',sans-serif;color:white}
+.direction-list a {display:block;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.direction-list a:hover {color:var(--forest);border-bottom-color:currentColor}
+.club-promo {position:relative;isolation:isolate;padding:clamp(28px,4vw,64px);background:#0d322a;color:white;overflow:hidden;clip-path:var(--cut);margin-top:24px}
+.club-promo img {position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;object-position:center 36%;z-index:-2}
+.club-promo::before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d322a 38%,transparent 84%);z-index:-1}
+.club-promo h3 {font:italic 760 clamp(28px,3vw,48px)/1.04 'Exo 2',sans-serif;text-transform:uppercase;letter-spacing:-.03em;margin:0;max-width:19ch}
+body.collection-preview .club-promo p {color:#eef5f1;max-width:44ch;margin:16px 0 22px}
+body.collection-preview main :is(.club-promo,.collection-total) .btn {color:#10372e;background:white}
+body.collection-preview main :is(.club-promo,.collection-total) .btn:hover {color:#10372e;background:#d6f1e7}
+.workshop-location {display:grid;grid-template-columns:1fr 1.45fr;gap:24px;align-items:center}
+.workshop-location address {font:550 clamp(18px,1.6vw,24px)/1.35 'Golos Text',sans-serif;margin:24px 0 8px}
+.workshop-location h2 {font:italic 750 clamp(32px,3.3vw,50px)/1.06 'Exo 2',sans-serif;text-transform:uppercase}
+.map-area {display:grid;place-items:center;position:relative;isolation:isolate;min-height:320px;background:#edf3ef;overflow:hidden}
+.map-area>div {display:grid;gap:16px;justify-items:center;text-align:center;padding:20px}
+.map-area small {max-width:42ch;font-size:14px;letter-spacing:0;text-transform:none;color:#405650}
+.map-area iframe {width:100%;height:100%;position:absolute;inset:0;border:0}
+body.collection-preview .apix-bottom {display:block;padding-block:0;color:#14251e;background:#f5f7f6;border:0;margin-top:32px}
+.footer-index {display:grid;grid-template-columns:1.25fr 1fr 1fr 2.2fr;gap:32px;padding:46px 0}
+.footer-index b {display:block;margin-bottom:12px;font-size:18px}
+.apix-bottom :is(a,button) {color:inherit}
+.footer-index>div {min-width:0}
+.footer-items>div {columns:2;column-gap:22px}
+.footer-id {display:flex;flex-direction:column;align-items:start;gap:12px;font-size:15px}
+.footer-id a[href^="tel"] {font:620 20px/1.3 'Golos Text',sans-serif}
+.footer-law {display:flex;gap:12px 26px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:20px 0;font-size:13px;border-top:1px solid #d5e0dc}
+.footer-law button {font:inherit;background:none;padding:0;border:0;text-decoration:underline;text-underline-offset:3px}
+.legal-page {max-width:920px;margin:0}
+.legal-page h2 {margin-top:32px;font:600 22px/1.3 'Golos Text',sans-serif;text-transform:none;letter-spacing:-.01em}
+.legal-page .draft {padding:16px;background:#f4f6ed}
+.cookie-note {position:fixed;bottom:18px;left:18px;max-width:min(440px,calc(100vw - 36px));padding:20px;background:white;color:#16372e;border:1px solid #d6e0db;border-radius:8px;box-shadow:0 8px 36px #0e2f241f;z-index:35;font-size:15px}
+.cookie-note p {margin:6px 0 16px;font-size:14px}
+.cookie-note>div {display:flex;gap:12px;flex-wrap:wrap}
+body.collection-preview .cookie-note button {flex:1 1 auto;padding:10px;min-height:44px;font:550 14px/1.25 'Golos Text',sans-serif}
+.cookie-note button:first-child {background:#f1f5f3;color:#193e35;border:0;border-radius:4px}
+body.collection-preview:has(.apix-header [aria-expanded=true]) .cookie-note {display:none}
+@media(max-width:1150px) {
+  .brand-sign span {display:none}
+  .brand-row {gap:16px}
+  .featured-row {scrollbar-width:none}
+  .panel-links {grid-template-columns:1fr 2fr 1.3fr}
+  #catalog .products .product .frame-caption {max-width:45%;left:10px}
+  .footer-index {grid-template-columns:1.3fr 1fr 1fr 2fr;gap:18px}
+}
+@media(max-width:960px) {
+  .utility-bar,.brand-phone {display:none}
+  .apix-header .menu-toggle {display:block}
+  .apix-header #home-nav.open {display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}
+  .apix-header #home-nav.open a {display:flex;align-items:center;min-height:44px}
+  .apix-header .featured-row {font-size:14px;gap:22px}
+  body.collection-preview #catalog .products {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(210px,36vw,300px)}
+  .direction-list,.footer-index {grid-template-columns:1fr 1fr;row-gap:32px}
+  .footer-items>div {column-gap:12px}
+  body.collection-preview .sports .strip {display:flex;gap:10px;overflow-x:auto;flex-wrap:nowrap;scroll-snap-type:x mandatory}
+  body.collection-preview .sports .sportlink {flex:0 0 25%;scroll-snap-align:start}
+  .panel-links {grid-template-columns:1fr 2fr}
+  .workshop-location {grid-template-columns:1fr}
+}
+@media(max-width:740px) {
+  .brand-row {display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:54px 44px;gap:6px 12px;height:auto;padding-block:4px 10px}
+  .brand-sign img {width:86px}
+  .brand-row .btn {grid-area:1/2}
+  body.collection-preview .apix-header .brand-row .btn {min-height:42px;padding:10px 12px;font-size:14px;justify-self:end}
+  .brand-row .menu-toggle {grid-area:1/3}
+  body.collection-preview .apix-header .catalog-open {padding:8px 12px;font-size:14px;gap:7px;min-height:44px}
+  .catalog-search {grid-column:2/4}
+  .apix-header .catalog-search input {font-size:16px;padding-left:10px;height:42px}
+  .apix-header .catalog-search button {min-height:42px}
+  .apix-header .featured-row a {min-height:43px}
+  .panel-links {display:flex;flex-direction:column;gap:16px}
+  .panel-links>div>div {columns:2;column-gap:14px}
+  .panel-links a {min-height:44px;padding:11px 0}
+  .apix-header .catalog-panel,.apix-header #home-nav.open {max-height:calc(100dvh - 175px)}
+  body.collection-preview .sports .sportlink {flex-basis:44%;padding:12px}
+  body.collection-preview .sports .sportlink b {font-size:18px}
+  body.collection-preview #catalog .products {grid-auto-rows:clamp(175px,48vw,248px);gap:10px}
+  body.collection-preview #catalog .products .product h3 {font-size:19px;left:12px;bottom:14px;right:10px}
+  body.collection-preview #catalog .products .product:has(.kit-shirt):not(:has(.alternate)) h3 {left:16px;bottom:18px;font-size:23px}
+  #catalog .products .product .frame-caption {display:none}
+  #catalog .products .product:has(.alternate) .frame-caption {display:block;max-width:none;bottom:60px;top:auto;left:8px;font-size:10px;padding:3px 6px}
+  .direction-list {gap:22px 10px}
+  .direction-list a {font-size:14px;min-height:44px}
+  .direction-photo h4 {font-size:18px;margin:12px}
+  .club-promo {padding:24px 20px 174px}
+  .club-promo img {top:auto;bottom:0;width:100%;height:52%}
+  .club-promo::before {background:linear-gradient(#0d322a 48%,transparent 84%)}
+  .footer-index {grid-template-columns:repeat(2,minmax(0,1fr));padding-block:30px}
+  .footer-id,.footer-items {grid-column:1/-1}
+  .footer-index>div:not(.footer-id)>a,.footer-items>div a {padding-block:12px;font-size:14px}
+  .footer-law {display:grid;gap:12px;justify-items:start}
+  .cookie-note {bottom:10px;left:10px;max-width:calc(100vw - 20px);padding:14px}
+  .cookie-note>div {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  body.collection-preview .cookie-note button {font-size:13px;padding:8px}
+  .cookie-note p {margin-bottom:10px}
+  .map-area {min-height:260px}
+  html:has(.collection-preview) {scroll-padding-top:174px}
+}
+@media(max-width:385px) {
+  body.collection-preview .apix-header .brand-row .btn {font-size:13px;padding-inline:9px}
+  .brand-row {column-gap:6px}
+  .apix-header .catalog-search input {font-size:15px}
+  #catalog .products .product:has(.alternate) .frame-caption {font-size:9px}
+}

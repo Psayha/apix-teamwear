@@ -1,4 +1,4 @@
-.collection-preview .apix-page {max-width:1280px;min-width:0;margin:auto;padding-block:28px 80px}
+.collection-preview .apix-page {max-width:none;min-width:0;margin:auto;padding-block:28px 80px}
 .collection-preview .crumb {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:26px;font-size:14px;color:#60716c}
 .collection-preview .crumb a:hover,.text-action:hover {color:#005947}
 .collection-preview .crumb span {color:#162520}
