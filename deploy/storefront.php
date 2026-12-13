@@ -11,6 +11,7 @@ foreach (['EMAIL'=>'Электронная почта','CONSENT_REV'=>'Реда�
     apixHomeProperty($requests,$key,$name,['PROPERTY_TYPE'=>'S']);
 }
 $nav=apixHomeProperty($pages,'NAV_ROW','Показывать в третьем ряду шапки',['PROPERTY_TYPE'=>'L','LIST_TYPE'=>'C','MULTIPLE'=>'N']);
+$values=[];
 foreach (['yes'=>'Да','no'=>'Нет'] as $key=>$label) {
     $old=CIBlockPropertyEnum::GetList([],['PROPERTY_ID'=>$nav,'XML_ID'=>$key])->Fetch();
     $values[$key]=$old['ID'] ?? (new CIBlockPropertyEnum)->Add(['PROPERTY_ID'=>$nav,'XML_ID'=>$key,'VALUE'=>$label,'DEF'=>$key==='no'?'Y':'N']);
