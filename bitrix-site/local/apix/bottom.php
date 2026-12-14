@@ -21,5 +21,7 @@ apixHomeArea('apix_footer','Контакты и меню'); ?>
 <aside class="cookie-note"<?=apixBlockArea('cookies','Текст уведомления')?> aria-label="<?=apixCopy('cookies')?>" hidden>
     <strong><?=apixCopy('cookies')?></strong>
     <p><?=apixCopy('cookies','COPY')?> <a href="/cookies/">Подробнее</a></p>
+    <label class="apix-measure"><input type="checkbox" autocomplete="off" data-apix-measure>
+        <span><?=apixSetting('MEASURE_LABEL') ?: 'Учитывать источник перехода и действия на сайте в этой вкладке'?></span></label>
     <div><button type="button" data-choice-map="no"><?=apixCopy('cookies','SECONDARY')?></button><button type="button" class="btn" data-choice-map="yes"><?=apixCopy('cookies','CTA')?></button></div>
 </aside>

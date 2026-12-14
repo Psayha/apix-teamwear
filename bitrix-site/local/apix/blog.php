@@ -22,7 +22,8 @@ if ($slug !== '') {
         'IBLOCK_ID'=>$blogId,'=CODE'=>$slug,'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y'
     ],false,false,[
         'ID','IBLOCK_ID','NAME','CODE','PREVIEW_TEXT','PREVIEW_PICTURE',
-        'DETAIL_PICTURE','DETAIL_TEXT','DETAIL_TEXT_TYPE','PROPERTY_TOPIC'
+        'DETAIL_PICTURE','DETAIL_TEXT','DETAIL_TEXT_TYPE','PROPERTY_TOPIC','PROPERTY_POST_AUTHOR',
+        'PROPERTY_POST_ROLE','PROPERTY_POST_PUBLISHED','PROPERTY_POST_UPDATED'
     ])->Fetch();
     if (!$post) {
         require __DIR__.'/not-found.php';
@@ -56,9 +57,27 @@ $schema(['@type'=>'BreadcrumbList','itemListElement'=>$trail]);
 if ($post) {
     $photo=(int)(($post['DETAIL_PICTURE'] ?? 0) ?: ($post['PREVIEW_PICTURE'] ?? 0));
     $src=$photo ? CFile::GetPath($photo) : '';
+    $byline=trim((string)($post['PROPERTY_POST_AUTHOR_VALUE'] ?? ''));
+    $role=trim((string)($post['PROPERTY_POST_ROLE_VALUE'] ?? ''));
+    $metadata=[];
+    if ($byline!=='') {
+        $metadata['author']=['@type'=>'Person','name'=>$byline];
+        if ($role!=='') $metadata['author']['jobTitle']=$role;
+    }
+    $dates=[];
+    foreach (['datePublished'=>'POST_PUBLISHED','dateModified'=>'POST_UPDATED'] as $key=>$field) {
+        $value=trim((string)($post['PROPERTY_'.$field.'_VALUE'] ?? ''));
+        if (!preg_match('/^\d{2}\.\d{2}\.\d{4}$/D',$value)) continue;
+        $date=DateTimeImmutable::createFromFormat('!d.m.Y',$value);
+        if (!$date || $date->format('d.m.Y')!==$value || $date>new DateTimeImmutable('today')) continue;
+        $iso=$date->format('Y-m-d');
+        if ($key==='dateModified' && $iso<=($metadata['datePublished'] ?? '')) continue;
+        $metadata[$key]=$iso;
+        $dates[$key]=$value;
+    }
     $schema(['@type'=>'BlogPosting','headline'=>$title,'description'=>$description,
         'mainEntityOfPage'=>$origin.$canonical,'publisher'=>['@type'=>'Organization','name'=>'APIX','url'=>$origin.'/']]
-        + ($src?['image'=>$origin.$src]:[]));
+        + $metadata + ($src?['image'=>$origin.$src]:[]));
     apixEditArea('apix_blog_article','blog',$id,'Изменить статью');
 } else {
     $schema(['@type'=>'Blog','name'=>$title,'description'=>$description,'url'=>$origin.$canonical]);
@@ -84,6 +103,15 @@ apixEditArea('faq',$post?'blog':'static',$id,'Изменить вопросы и
                     <?php if (!empty($post['PROPERTY_TOPIC_VALUE'])): ?><div class="eyebrow"><?=htmlspecialcharsbx($post['PROPERTY_TOPIC_VALUE'])?></div><?php endif; ?>
                     <h1><?=htmlspecialcharsbx($title)?></h1>
                     <?php if ($lead): ?><p class="collection-intro"><?=htmlspecialcharsbx($lead)?></p><?php endif; ?>
+                    <?php if ($byline!=='' || $dates): ?>
+                        <p class="model-note">
+                            <?php if ($byline!==''): ?>Автор — <?=htmlspecialcharsbx($byline.($role!==''?', '.$role:''))?><?php endif; ?>
+                            <?php foreach ($dates as $key=>$value): ?>
+                                <?= $byline!=='' || $key!==array_key_first($dates)?' · ':'' ?>
+                                <?=$key==='datePublished'?'Опубликовано':'Обновлено'?> <time datetime="<?=$metadata[$key]?>"><?=$value?></time>
+                            <?php endforeach; ?>
+                        </p>
+                    <?php endif; ?>
                 </div>
                 <?php if ($src): ?><img <?=apixThumb($photo,'(max-width:760px) 94vw, min(43vw, 634px)','',[400,640,880])?> alt="" width="780" height="520" fetchpriority="high"><?php endif; ?>
             </div>

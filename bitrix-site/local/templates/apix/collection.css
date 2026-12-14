@@ -287,3 +287,25 @@ body.apix-site .collection .tag-branch h2 a:hover {text-decoration:underline;tex
 .apix-site .collection #faq .text-action {margin-top:8px}
 .apix-site .model-card .frame-caption {pointer-events:none}
 .apix-site .hero .copy p {text-wrap:pretty}
+
+/* Direction pages retain the same type scale, grid and clipped corner as the catalogue. */
+.direction-intro.with-photo {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:var(--gap);align-items:start}
+.direction-intro.with-photo h1 {align-self:end}
+.direction-intro.with-photo .direction-copy {grid-row:2;grid-column:1}
+.direction-look {position:relative;grid-area:1/2/3/3;align-self:center;aspect-ratio:1;width:100%;margin:0;clip-path:var(--cut);background:#eff5f1}
+.direction-look img {display:block;width:100%;height:100%;object-fit:cover}
+.direction-look figcaption {position:absolute;bottom:16px;left:16px;padding:6px 11px;background:#102d25e6;color:#fff;font-size:13px;font-weight:500;line-height:1.35}
+.direction-links {display:flex;gap:4px 32px;flex-wrap:wrap;margin-top:24px;padding-top:12px;border-top:1px solid var(--edge)}
+.direction-links .text-action {max-width:100%;overflow-wrap:anywhere}
+.collection .direction-copy .model-note {max-width:54ch;margin:16px 0 0}
+.collection #apix_estimate {margin:var(--gap) 0}
+@media(min-width:761px) {
+    .direction-intro.with-photo h1 {font-size:clamp(34px,3.8vw,60px)}
+    .direction-intro.with-photo .direction-question {margin-top:22px}
+}
+@media(max-width:760px) {
+    .direction-intro.with-photo {display:block}
+    .direction-look {margin-top:20px;max-width:520px}
+    .direction-intro.with-photo .direction-question {margin-top:20px}
+    .direction-links {gap:0 20px}
+}

@@ -26,7 +26,7 @@ foreach ($arResult['ITEMS'] as $item):
         ? apixThumb((int)$item['PREVIEW_PICTURE']['ID'],'(max-width:650px) 78vw, min(38vw, 520px)')
         : 'src="'.$image.'"'; ?>
 <a class="case" id="<?= $this->GetEditAreaId($id) ?>" href="<?= $href ?>"><img <?=$thumb?> alt="<?= $name ?>" loading="lazy" width="640" height="800">
-<div><small><?= $sport ?> / Фото APIX</small><h3><?= $name ?></h3></div></a>
+<div><small><?= $sport ?> / <?=htmlspecialcharsbx(($item['PROPERTIES']['CASE_LABEL']['~VALUE'] ?? '') ?: 'Разбор дизайна')?></small><h3><?= $name ?></h3></div></a>
 <?php else:
     $caption = htmlspecialcharsbx((string)$item['PROPERTIES']['CAPTION']['~VALUE']);
     $second = CFile::GetPath((int)($item['DETAIL_PICTURE']['ID'] ?? $item['DETAIL_PICTURE'] ?? 0));

@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   search.form.onsubmit = event => {
     event.preventDefault();
     toggle(true);
+    if (search.value.trim()) search.form.dispatchEvent(new CustomEvent('catalog:search',{detail:matches.length}));
     if (matches.length===1) matches[0].click();
     else if (matches.length) matches[0].focus();
   };

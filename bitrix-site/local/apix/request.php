@@ -42,6 +42,38 @@ if (time() - ($_SESSION['APIX_REQUEST_AT'] ?? 0) < 30) { finishRequest('wait'); 
 if (!\Bitrix\Main\Loader::includeModule('iblock')) { finishRequest('failed'); }
 $block = (int)Option::get('main','apix_requests_id');
 if (!$block) { finishRequest('failed'); }
+// Resolve attribution against published routes rather than storing arbitrary
+// query strings, referrers or campaign labels in the request record.
+function apixRequestPath(string $path): string {
+    if ($path==='') return '';
+    if (in_array($path,['/','/catalog/','/cases/','/production/','/prices/','/contacts/','/cookies/','/privacy/','/consent/','/details/'],true)) return $path;
+    if (preg_match('~^/(product|cases|blog)/([a-z0-9-]+)/$~D',$path,$matches)) {
+        $kind=$matches[1]==='product'?'catalog':$matches[1];
+        $id=(int)Option::get('main','apix_'.$kind.'_id');
+        if (!$id) return '';
+        $row=CIBlockElement::GetList([],[
+            'IBLOCK_ID'=>$id,'=CODE'=>$matches[2],'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y',
+            'CHECK_PERMISSIONS'=>'Y','PERMISSIONS_BY'=>0,'MIN_PERMISSION'=>'R'
+        ],false,false,['CODE'])->Fetch();
+        return ($row['CODE'] ?? '')===$matches[2] ? $path : '';
+    }
+    if (!preg_match('~^/[a-z0-9-]+/(?:[a-z0-9-]+/)?$~D',$path)) return '';
+    require_once __DIR__.'/guide-links.php';
+    return isset(apixGuideLinks()[$path]) || isset(apixCatalogTree()['paths'][$path]) ? $path : '';
+}
+$source=field('source',120);
+$blocks=['Шапка','Подвал','Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Клуб',
+    'Вопросы','Плавающая кнопка','Блог','Работы','Контакты','Комплект','Коллаж','Список цен','Срок пошива','Адрес','Производство','Страница'];
+$channel=field('channel',20);
+$channels=['organic'=>'Поиск','social'=>'Социальные сети','paid'=>'Реклама','email'=>'Почта','referral'=>'Другой сайт','unknown'=>'Не определён'];
+$context=[
+    'SOURCE'=>in_array($source,$blocks,true)?$source:'',
+    'PAGE'=>apixRequestPath(field('page',500)),
+];
+if (isset($channels[$channel]) && ($landing=apixRequestPath(field('landing',500)))!=='') {
+    $context['LANDING']=$landing;
+    $context['CHANNEL']=$channels[$channel];
+}
 $file = $_FILES['logo'] ?? [];
 $stored = null;
 if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
@@ -56,7 +88,7 @@ if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
     if (!move_uploaded_file($file['tmp_name'],$stored)) { finishRequest('failed'); }
 }
 $el = new CIBlockElement;
-$id = $el->Add(['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','NAME'=>$name ?: 'Заявка на пошив','PREVIEW_TEXT'=>field('comment',3000),'PREVIEW_TEXT_TYPE'=>'text','PROPERTY_VALUES'=>['PHONE'=>$phone,'EMAIL'=>$email,'CONSENT_REV'=>$revision,'CONSENT_AT'=>date('c'),'COLOR'=>field('color',40),'SAMPLE_NUMBER'=>$sample,'CATEGORY_ID'=>field('category_id',12),'SPORT'=>field('sport',60),'QUANTITY'=>$quantity,'CITY'=>field('city',120),'DEADLINE'=>$deadline,'SUBJECT'=>field('subject',250),'REFERENCE'=>field('reference',120),'SOURCE'=>field('source',120),'PAGE'=>field('page',500),'LOGO'=>isset($key)?'/local/apix/logo.php?file='.$key:'','CONSENT'=>'Да']]);
+$id = $el->Add(['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','NAME'=>$name ?: 'Заявка на пошив','PREVIEW_TEXT'=>field('comment',3000),'PREVIEW_TEXT_TYPE'=>'text','PROPERTY_VALUES'=>$context+['PHONE'=>$phone,'EMAIL'=>$email,'CONSENT_REV'=>$revision,'CONSENT_AT'=>date('c'),'COLOR'=>field('color',40),'SAMPLE_NUMBER'=>$sample,'CATEGORY_ID'=>field('category_id',12),'SPORT'=>field('sport',60),'QUANTITY'=>$quantity,'CITY'=>field('city',120),'DEADLINE'=>$deadline,'SUBJECT'=>field('subject',250),'REFERENCE'=>field('reference',120),'LOGO'=>isset($key)?'/local/apix/logo.php?file='.$key:'','CONSENT'=>'Да']]);
 if (!$id) {
     if ($stored) { unlink($stored); }
     finishRequest('failed');

@@ -49,7 +49,7 @@ function apixCatalogTree(): array {
     $on=$property ? CIBlockPropertyEnum::GetList([],['PROPERTY_ID'=>$property['ID'],'XML_ID'=>'yes'])->Fetch() : null;
     $rows=CIBlockElement::GetList(['SORT'=>'ASC','ID'=>'ASC'],[
         'IBLOCK_ID'=>$block,'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y','PERMISSIONS_BY'=>0,'MIN_PERMISSION'=>'R'
-    ],false,false,['ID','CODE','NAME','IBLOCK_SECTION_ID','PROPERTY_SHORT_NAME','PROPERTY_NAV_ROW']);
+    ],false,false,['ID','CODE','NAME','IBLOCK_SECTION_ID','PROPERTY_SHORT_NAME','PROPERTY_NAV_ROW','PROPERTY_RELATED_PAGE']);
     while ($row=$rows->Fetch()) {
         $parent=$parents[$row['IBLOCK_SECTION_ID']] ?? null;
         if (!$parent || !preg_match('/^[a-z0-9-]+$/D',$row['CODE'])) continue;
@@ -59,6 +59,7 @@ function apixCatalogTree(): array {
         $tree['roots'][$parent]['children'][$path]=$label;
         $tree['pages'][$id]=[
             'url'=>$path,'parent'=>$parent,'label'=>$label,'name'=>$row['NAME'],
+            'related'=>(int)($row['PROPERTY_RELATED_PAGE_VALUE'] ?? 0),
             'featured'=>!empty($on['ID']) && (int)($row['PROPERTY_NAV_ROW_ENUM_ID'] ?? 0)===(int)$on['ID']
         ];
         $tree['paths'][$path]=$id;

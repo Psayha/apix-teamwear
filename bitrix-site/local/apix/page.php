@@ -39,7 +39,7 @@ elseif ($page) {
 require __DIR__.'/collection.php';
 $seo['ELEMENT_META_TITLE'] = $entry['V2_HEADLINE'] ?: ($seo['ELEMENT_META_TITLE'] ?? '');
 if ($entry['V2_ANSWER']) $description=$entry['V2_ANSWER'];
-if ($kind==='product') $title=$item['NAME'].' на заказ';
+if ($kind==='product') $title=apixProductTitle($entry,$seo);
 $APPLICATION->SetTitle($title);
 $APPLICATION->SetPageProperty('title',($seo['ELEMENT_META_TITLE'] ?? '') ?: $title.' — APIX');
 $APPLICATION->SetPageProperty('description',($seo['ELEMENT_META_DESCRIPTION'] ?? '') ?: $description);

@@ -92,6 +92,7 @@ apixEditArea('faq','static',$id,'Изменить вопросы и ответы
             <?php if (count($chart)>1): ?>
                 <div class="guide-chart" role="region" aria-label="<?=htmlspecialcharsbx($title)?>" tabindex="0">
                     <table>
+                        <?php if (!empty($service['SIZE_CHART_INFO'])): ?><caption><?=htmlspecialcharsbx($service['SIZE_CHART_INFO'])?></caption><?php endif; ?>
                         <thead><tr><?php foreach (array_shift($chart) as $cell): ?><th scope="col"><?=htmlspecialcharsbx($cell)?></th><?php endforeach; ?></tr></thead>
                         <tbody><?php foreach ($chart as $row): ?>
                             <tr><th scope="row"><?=htmlspecialcharsbx(array_shift($row))?></th>

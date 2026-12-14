@@ -13,9 +13,12 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
         <?php require __DIR__.'/collection-detail.php'; ?>
     </article>
 <?php else: ?>
+    <?php if ($page): ?>
+        <?php require __DIR__.'/direction-intro.php'; ?>
+    <?php else: ?>
     <h1><?=htmlspecialcharsbx($title)?></h1>
-    <?php if ($page && $entry['V2_QUESTION']): ?><h2 class="direction-question"><?=htmlspecialcharsbx($entry['V2_QUESTION'])?></h2><?php endif; ?>
     <p class="collection-intro"><?=htmlspecialcharsbx($entry['V2_ANSWER'] ?: $description)?></p>
+    <?php endif; ?>
     <?php if ($kind==='catalog'): ?>
         <?php if (!$page): ?>
             <nav class="tag-groups" aria-label="Разделы каталога">
@@ -51,25 +54,31 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
             <?php endif; ?>
         <?php endif;
         if ($page): ?>
-            <?php if ($slug==='bombery'): ?>
-            <dl class="model-specs"><div><dt>Где будет эмблема?</dt><dd>Отметьте её на фото и укажите ширину. Учтите расстояние до застёжки и кармана.</dd></div>
-            <div><dt>Нужны ли разные фамилии?</dt><dd>Если да, подготовьте список с написанием каждой фамилии и размером бомбера.</dd></div></dl>
-            <?php endif; ?>
+            <?php if (!$look): ?>
             <section class="collection-call">
                 <div><h2><?= $branch['parent']==='/printing/'?'Обсудить макет':($models?'Пошив для команды':'Пошив по вашему образцу') ?></h2>
                 <p>Приложите фото или эскиз к заявке. Если уже знаете тираж и дату, укажите их в деталях заказа.</p></div>
                 <?php collectionCTA($cta,'Категория'); ?>
             </section>
-            <?php if (isset($links[$related])): ?><a class="text-action" href="<?=htmlspecialcharsbx($related)?>"><?=htmlspecialcharsbx($links[$related])?></a><?php endif; ?>
+            <?php endif; ?>
+            <?php if ($topics): ?>
+                <nav class="direction-links" aria-label="По теме">
+                    <?php foreach ($topics as $url=>$name): ?>
+                        <a class="text-action" href="<?=htmlspecialcharsbx($url)?>"><?=htmlspecialcharsbx($name)?></a>
+                    <?php endforeach; ?>
+                </nav>
+            <?php endif; ?>
             <?php collectionWork($work); ?>
         <?php endif; ?>
     <?php elseif ($kind==='cases'): ?>
         <div class="model-grid">
         <?php foreach (collectionEntries($cases) as $case):
             $url='/cases/'.rawurlencode($case['CODE']).'/'; ?>
-            <article class="model-card">
+            <?php apixEditArea('case_card_'.(int)$case['ID'],'cases',(int)$case['ID'],'Изменить работу'); ?>
+            <article class="model-card" id="case_card_<?=(int)$case['ID']?>">
             <?php collectionMedia($case,$url,false,$case['CODE']==='ice'); ?>
-            <div class="model-copy"><h2><a href="<?=$url?>"><?=htmlspecialcharsbx($case['NAME'])?></a></h2>
+            <div class="model-copy"><div class="eyebrow"><?=htmlspecialcharsbx(($case['CASE_LABEL'] ?? '') ?: 'Разбор дизайна')?></div>
+            <h2><a href="<?=$url?>"><?=htmlspecialcharsbx($case['NAME'])?></a></h2>
             <p><?=htmlspecialcharsbx(preg_split('/(?<=\.)\s/u',(string)$case['V2_ANSWER'])[0])?></p>
             <a class="text-action" href="<?=$url?>">Посмотреть работу</a></div></article>
         <?php endforeach; ?>
@@ -77,7 +86,6 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
         <?php collectionCTA($cta,'Работы'); ?>
     <?php elseif ($kind==='prices'): ?>
         <?php require __DIR__.'/plans.php'; ?>
-        <?php collectionEstimate($entry,$cases); ?>
         <h2>Расчёт по изделию</h2>
         <div class="price-list"><?php apixList($catalog,'price'); ?></div>
     <?php else:

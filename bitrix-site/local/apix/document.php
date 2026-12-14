@@ -17,6 +17,12 @@ if (!($doc=apixStatic($apixDocument))) {
         [$heading,$text]=array_pad(preg_split('/\R/u',$section,2),2,''); ?>
         <h2><?=htmlspecialcharsbx($heading)?></h2><p><?=nl2br(htmlspecialcharsbx($text))?></p>
     <?php endforeach; ?>
+    <?php if ($apixDocument==='cookies'): ?>
+    <h2>Учёт источника заявки</h2>
+    <p id="measure-hint"><?=htmlspecialcharsbx(($doc['MEASURE_HINT'] ?? '') ?: 'Если включить учёт, APIX добавит к заявке первую страницу после вашего выбора и тип перехода, например поиск или соцсеть. Действия с каталогом и формой учитываются без содержимого полей и без внешних счётчиков. Выбор действует до закрытия вкладки. Снимите отметку, чтобы прекратить учёт и удалить сведения о переходе в браузере. Это не повлияет на отправку заявки.')?></p>
+    <label class="apix-measure"><input type="checkbox" autocomplete="off" data-apix-measure aria-describedby="measure-hint">
+        <span><?=apixSetting('MEASURE_LABEL') ?: 'Учитывать источник перехода и действия на сайте в этой вкладке'?></span></label>
+    <?php endif; ?>
     <h2>Сведения об операторе</h2>
     <?php if (!$draft): ?>
     <p><?=implode('<br>',array_filter(array_map('apixSetting',['OPERATOR','REG_NUMBER','LEGAL_ADDRESS','LEGAL_EMAIL','OFFICE_HOURS'])))?></p>

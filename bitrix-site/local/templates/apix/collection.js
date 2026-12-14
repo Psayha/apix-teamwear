@@ -13,15 +13,112 @@ document.addEventListener('DOMContentLoaded', () => {
   const storageKey = 'apix:design:' + product?.dataset.modelId;
   let color = '';
   let source = '';
+  let selectedModel = '';
+  let deadlineRequested = false;
   let previousContext = '';
   let previewTracked = false;
+  // Only an explicit opt-in allows internal measurement in this tab. Never
+  // replay interactions from before the choice or use the map permission.
+  const consentKey = 'apix:measure:v1';
+  const visitKey = 'apix:visit:v1';
+  const choices = document.querySelectorAll('[data-apix-measure]');
+  const noMap = document.querySelector('.cookie-note [data-choice-map="no"]');
+  const necessaryOnly = noMap?.textContent;
+  const canonical = document.querySelector('link[rel="canonical"]');
+  const path = location.pathname.replace(/\/index\.php$/, '/');
+  const currentPage = (canonical && new URL(canonical.href).pathname === path) ||
+    /^\/(?:cookies|privacy|consent|details)\/$/.test(path) ? path : '';
+  function permission() {
+    try { return sessionStorage.getItem(consentKey) === 'yes'; }
+    catch { return false; }
+  }
+  function channel() {
+    const medium = new URLSearchParams(location.search).get('utm_medium')?.toLowerCase();
+    if (['cpc','ppc','paid','cpm','paid_social'].includes(medium)) return 'paid';
+    if (['social','email','organic'].includes(medium)) return medium;
+    if (document.referrer) {
+      const ref = new URL(document.referrer);
+      if (ref.origin === location.origin) return 'unknown';
+      if (/(^|\.)(yandex\.ru|ya\.ru|google\.com|google\.ru|bing\.com)$/.test(ref.hostname)) return 'organic';
+      if (/(^|\.)(vk\.com|vk\.ru|t\.me|ok\.ru)$/.test(ref.hostname)) return 'social';
+      return 'referral';
+    }
+    return 'unknown';
+  }
+  function visit() {
+    try {
+      if (!permission()) return null;
+      const saved = JSON.parse(sessionStorage.getItem(visitKey));
+      if (saved) return saved;
+      if (!currentPage || !canonical) return null;
+      const first = {landing:currentPage, channel:channel()};
+      sessionStorage.setItem(visitKey, JSON.stringify(first));
+      return first;
+    } catch { return null; }
+  }
+  function syncChoice() {
+    const enabled = permission();
+    choices.forEach(input => input.checked = enabled);
+    if (noMap) noMap.textContent = enabled ? 'Без карты' : necessaryOnly;
+  }
+  choices.forEach(choice => choice.addEventListener('change', () => {
+    try {
+      if (choice.checked) {
+        sessionStorage.setItem(consentKey, 'yes');
+        visit();
+      } else {
+        sessionStorage.removeItem(consentKey);
+        sessionStorage.removeItem(visitKey);
+      }
+    } catch {}
+    syncChoice();
+  }));
+  window.addEventListener('pageshow', syncChoice);
+  syncChoice();
+  visit();
+  form.addEventListener('formdata', event => {
+    const first = visit();
+    if (!first) return;
+    event.formData.set('landing', first.landing);
+    event.formData.set('channel', first.channel);
+  });
+  function sourceBlock(link) {
+    const explicit = link.dataset.origin;
+    if (['Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Клуб',
+      'Вопросы','Плавающая кнопка','Блог','Работы','Контакты'].includes(explicit)) return explicit;
+    if (link.dataset.plan) return 'Комплект';
+    if (link.closest('header,.utility-bar')) return 'Шапка';
+    if (link.closest('footer')) return 'Подвал';
+    if (link.closest('#faq')) return 'Вопросы';
+    if (link.closest('.hero')) return 'Первый экран';
+    if (link.closest('dialog')) return 'Коллаж';
+    if (link.closest('.collection-total')) return 'Итог';
+    if (link.closest('.price-list')) return 'Список цен';
+    if (link.closest('.match-banner')) return 'Срок пошива';
+    if (link.closest('.workshop-location')) return 'Адрес';
+    if (link.closest('#factory')) return 'Производство';
+    return 'Страница';
+  }
+  const modelId = link => link?.dataset.reference?.match(/^product:([1-9]\d*)$/)?.[1];
   const track = (event, data = {}) => {
+    if (!permission()) return;
     window.dataLayer ||= [];
     window.dataLayer.push({
       event, device_group: matchMedia('(max-width:767px)').matches ? 'mobile' : 'desktop',
       ...(product ? {product_id: product.dataset.modelId} : {}), ...data
     });
   };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    const contact = link.protocol === 'tel:' ? 'phone' :
+      /^(?:www\.)?vk\.(?:com|ru)$/.test(link.hostname) ? 'vk' : '';
+    if (contact) track('contact_click', {channel:contact, placement:sourceBlock(link)});
+  });
+  document.querySelector('.catalog-search')?.addEventListener('catalog:search', event => {
+    const count = event.detail;
+    track('catalog_search', {result_group:count === 0 ? 'zero' : count === 1 ? 'one' : 'many'});
+  });
 
   document.querySelectorAll('[data-gallery]').forEach(gallery => {
     const button = gallery.querySelector('.view-toggle');
@@ -34,7 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.hidden = second;
         controls.nextElementSibling.hidden = second;
       }
-      track('detail_select',{action:'photo'});
+      const id = modelId(gallery.closest('.model-card')?.querySelector('[data-reference]'));
+      track('detail_select',{action:'photo', ...(id ? {product_id:id} : {})});
     });
     let x,y;
     gallery.addEventListener('touchstart', event => {
@@ -148,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sizeRegex = new RegExp('^'+sizePattern+'$');
   function validSize(value) { return !value || sizeRegex.test(value); }
   function recordChange(action) {
+    if (!permission()) return;
     if (!previewTracked) track('preview_change',{action});
     previewTracked = true;
   }
@@ -253,8 +352,11 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   form.addEventListener('quote:prepare', event => {
     const link = event.detail;
-    source = link.dataset.origin || (link.closest('header') ? 'Шапка' : link.dataset.plan ? 'Комплект' : fields.source.value);
+    source = sourceBlock(link);
+    deadlineRequested = link.dataset.origin === 'Вопросы';
+    selectedModel = modelId(link);
     fields.source.value = source;
+    fields.page.value = currentPage;
     if (product && fields.reference.value===quick.dataset.reference) fields.subject.value = quick.dataset.request;
     if (!fields.subject.value && page?.dataset.direction) fields.subject.value = page.dataset.direction;
     extra.category_id.value = page?.dataset.category || '';
@@ -278,17 +380,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   form.addEventListener('quote:stage',event => {
     const {stage,reason} = event.detail;
-    const trigger = ['Шапка','Плитка','Кейс','Примерка','Итог','Первый экран','Стоимость','Категория','Комплект','Клуб','Вопросы','Плавающая кнопка'].includes(source) ? source : 'Страница';
     if (stage==='open') {
       if (source==='Клуб') form.querySelector('details').open = true;
       dialog.scrollTop = 0;
-      if (source==='Вопросы') {
+      if (deadlineRequested) {
         form.querySelector('details').open = true;
         fields.deadline.focus();
         fields.deadline.scrollIntoView({block:'center'});
       }
     }
-    track('lead_'+stage,{source_block:trigger,...(reason ? {error_code:reason} : {})});
+    track('lead_'+stage,{source_block:source,...(selectedModel ? {product_id:selectedModel} : {}),...(reason ? {error_code:reason} : {})});
   });
   form.addEventListener('reset', () => {
     previousContext = '';
@@ -339,9 +440,9 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const entry of entries) {
       const heading = entry.target;
       clearTimeout(watched.get(heading));
-      if (!entry.isIntersecting || document.hidden) continue;
+      if (!entry.isIntersecting || document.hidden || !permission()) continue;
       watched.set(heading,setTimeout(() => {
-        if (document.hidden) return;
+        if (document.hidden || !permission()) return;
         track('section_view',{section:heading.closest('[data-stage]').dataset.stage});
         observer.unobserve(heading);
         watched.delete(heading);
@@ -350,14 +451,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   let viewed = false;
   function watchView() {
-    if (!document.hidden && !viewed) { track('product_view'); viewed=true; }
+    const active = !document.hidden && permission();
+    if (active && !viewed) { track('product_view'); viewed=true; }
     for (const [heading,timer] of watched) {
       clearTimeout(timer);
       observer.unobserve(heading);
-      if (!document.hidden) observer.observe(heading);
+      if (active) observer.observe(heading);
     }
   }
   page.querySelectorAll('[data-stage] h2').forEach(heading => watched.set(heading,null));
   document.addEventListener('visibilitychange',watchView);
+  choices.forEach(choice => choice.addEventListener('change',watchView));
   watchView();
 });

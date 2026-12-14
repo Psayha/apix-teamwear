@@ -62,27 +62,14 @@ function collectionWork($work) {
     ?>
     <section class="work-sample" data-stage="case">
         <?php if ($work['PREVIEW_PICTURE']): ?><div class="work-photo<?=$work['CODE']==='ice'?' ice-crop':''?>"><?php collectionImage($work['PREVIEW_PICTURE'],$work['V2_ALT'] ?: $work['NAME']); ?></div><?php endif; ?>
-        <div><div class="eyebrow">Работа APIX</div><h2><?=htmlspecialcharsbx($work['NAME'])?></h2>
+        <div><div class="eyebrow"><?=htmlspecialcharsbx(($work['CASE_LABEL'] ?? '') ?: 'Разбор дизайна')?></div><h2><?=htmlspecialcharsbx($work['NAME'])?></h2>
         <p><?=htmlspecialcharsbx($work['V2_ANSWER'])?></p>
         <a class="text-action" href="/cases/<?=rawurlencode($work['CODE'])?>/">Рассмотреть работу</a></div>
     </section>
     <?php
 }
 
-function collectionEstimate($entry,$cases) {
-    $id=(int)($entry['V2_ESTIMATE'] ?? 0);
-    if (!$id) return false;
-    $cost=collectionEntries($cases,['ID'=>$id])[$id] ?? [];
-    if (($cost['V2_APPROVED'] ?? '')!=='да' || empty($cost['V2_DATE']) || empty($cost['V2_BUDGET'])
-        || !preg_match('/^[1-9]\d{0,5}$/D',(string)$cost['V2_QUANTITY']) || !is_numeric($cost['V2_TOTAL']) || $cost['V2_TOTAL']<=0) return false;
-    ?>
-    <h2>Расчёт на <?= (int)$cost['V2_QUANTITY'] ?> чел.</h2>
-    <p><?=htmlspecialcharsbx($cost['V2_DATE'])?> · <a class="text-action" href="/cases/<?=rawurlencode($cost['CODE'])?>/"><?=htmlspecialcharsbx($cost['NAME'])?></a></p>
-    <p><?=nl2br(htmlspecialcharsbx($cost['V2_BUDGET']))?></p>
-    <strong>Итого <?=number_format($cost['V2_TOTAL'],2,',',' ')?> ₽ · в среднем <?=number_format($cost['V2_TOTAL']/$cost['V2_QUANTITY'],2,',',' ')?> ₽ на игрока</strong>
-    <?php
-    return true;
-}
+require_once __DIR__.'/estimate.php';
 
 $staticId=(int)Option::get('main','apix_static_id');
 $sourceBlock=$detail?($kind==='cases'?$cases:$catalog):($page?$pagesId:$staticId);
@@ -98,7 +85,13 @@ if (!empty($entry['ID']) && $APPLICATION->GetShowIncludeAreas()) {
 }
 $primary=null;
 $work=null;
-if ($kind==='product' && !empty($entry['V2_PRIMARY_PAGE'])) $primary=['ID'=>(int)$entry['V2_PRIMARY_PAGE']];
+if ($kind==='product') {
+    require_once __DIR__.'/product-fields.php';
+    $parentId=apixProductParent($entry,$tree['pages']);
+    if ($parentId) $primary=['ID'=>$parentId];
+    $parentWarning=$APPLICATION->GetShowIncludeAreas() && !empty($editUrl)
+        && (!$parentId || $parentId!==(int)($entry['V2_PRIMARY_PAGE'] ?? 0));
+}
 if ($kind==='product' || $page) {
     if (!empty($entry['V2_WORK'])) $work=collectionEntries($cases,['ID'=>(int)$entry['V2_WORK']])[$entry['V2_WORK']] ?? null;
 }

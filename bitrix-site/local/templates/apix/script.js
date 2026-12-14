@@ -147,8 +147,8 @@ document.addEventListener('click', event => {
   fields.sport.value = [...fields.sport.options].some(option => option.value === sport) ? sport : '';
   fields.subject.value = link.dataset.plan || link.dataset.request || galleryLabel || context?.dataset.request || '';
   fields.reference.value = link.dataset.plan ? 'plan:' + link.dataset.plan : context?.dataset.reference || '';
-  fields.source.value = gallery ? 'Коллаж' : link.closest('header') ? 'Шапка' : link.textContent.trim();
-  fields.page.value = location.pathname;
+  fields.source.value = '';
+  fields.page.value = '';
   form.querySelector('output').textContent = '';
   if (link.closest('.match-banner')) form.querySelector('details').open = true;
   if (!form.dispatchEvent(new CustomEvent('quote:prepare', {detail:link, cancelable:true}))) return;
@@ -159,7 +159,7 @@ document.addEventListener('click', event => {
 if (form) {
   form.addEventListener('input', event => {
     event.target.setCustomValidity?.('');
-    if (!started) { started = true; trackQuote('start'); }
+    if (event.isTrusted && !started) { started = true; trackQuote('start'); }
   });
   form.addEventListener('invalid', event => {
     if (event.target.closest('details')) event.target.closest('details').open = true;
