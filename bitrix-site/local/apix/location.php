@@ -1,5 +1,5 @@
 <?php
-if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 $address=apixStatic()['WORK_ADDRESS'] ?? '';
 $widget=trim(apixStatic()['MAP_URL'] ?? '');
 if (preg_match('~<iframe\b[^>]*\ssrc\s*=\s*(["\x27])([^"\x27]+)\1~i',$widget,$m)) $widget=html_entity_decode($m[2],ENT_QUOTES,'UTF-8');

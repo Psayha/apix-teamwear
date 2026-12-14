@@ -7,16 +7,11 @@
   <title><?php $APPLICATION->ShowTitle(); ?></title>
   <?php
   \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/script.js');
-  $preview = ($_GET['apix_preview'] ?? '') === '2' && $GLOBALS['USER']->IsAdmin();
-  if ($preview) {
-      define('APIX_COLLECTION_PREVIEW', true);
-      header('Cache-Control: private, no-store');
-      \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH.'/collection.css');
-      \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/collection.js');
-      require_once $_SERVER['DOCUMENT_ROOT'].'/local/apix/storefront.php';
-      \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH.'/storefront.css');
-      \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/storefront.js');
-  }
+  \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH.'/collection.css');
+  \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/collection.js');
+  require_once $_SERVER['DOCUMENT_ROOT'].'/local/apix/storefront.php';
+  \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH.'/storefront.css');
+  \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/storefront.js');
   // Ignore the starter site's inherited keywords, preserving editorial metadata.
   if ($APPLICATION->GetProperty('keywords') === 'мягкая мебель, офисная мебель, мебель для кухни, детская мебель') {
       $APPLICATION->SetPageProperty('keywords', '');
@@ -24,13 +19,9 @@
   $APPLICATION->ShowHead();
   ?>
 </head>
-<body<?= $preview ? ' class="collection-preview"' : '' ?>>
+<body class="apix-site">
 <div id="panel"><?php $APPLICATION->ShowPanel(); ?></div>
-<?php if (defined('APIX_COLLECTION_PREVIEW')) require $_SERVER['DOCUMENT_ROOT'].'/local/apix/navigation.php';
-else $APPLICATION->IncludeComponent("bitrix:main.include", "", [
-    "AREA_FILE_SHOW" => "file",
-    "PATH" => "/include/apix/header.php",
-], false); ?>
+<?php require $_SERVER['DOCUMENT_ROOT'].'/local/apix/navigation.php'; ?>
 <main>
 <?php
 // Public scripts left by the installation wizard also load the site header.

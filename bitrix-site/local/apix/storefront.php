@@ -1,6 +1,6 @@
 <?php
 use Bitrix\Main\Config\Option;
-if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 \Bitrix\Main\Loader::includeModule('iblock');
 function apixStatic(string $code='home'): array {
     static $cache=[];

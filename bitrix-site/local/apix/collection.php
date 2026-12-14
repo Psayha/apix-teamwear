@@ -1,7 +1,7 @@
 <?php
 use Bitrix\Main\Config\Option;
 
-if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 
 function collectionEntries(int $block, array $filter=[]) {
     if (!$block) return [];

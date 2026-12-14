@@ -1,5 +1,5 @@
 <?php
-if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 
 function collectionImage($id, $alt, $eager=false) {
     $file=CFile::GetFileArray((int)$id);

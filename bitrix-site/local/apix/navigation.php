@@ -1,4 +1,4 @@
-<?php if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+<?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 $apixMenu=apixNavigation(); ?>
 <div class="utility-bar"><div><?php apixNavLinks(apixInfoLinks()); ?></div><span>Чебоксары</span><a href="https://vk.ru/apix21">ВКонтакте</a></div>
 <header class="apix-header">

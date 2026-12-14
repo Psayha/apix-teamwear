@@ -88,10 +88,6 @@ const modal = document.querySelector('#order-modal');
 let started = false;
 function trackQuote(stage, reason = '') {
   form?.dispatchEvent(new CustomEvent('quote:stage', {detail:{stage, reason}}));
-  if (document.body.classList.contains('collection-preview')) return;
-  // A tag manager can subscribe without reading form fields or page parameters.
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({event:'apix_quote_' + stage, device_group:matchMedia('(max-width:767px)').matches ? 'mobile' : 'desktop'});
 }
 modal.addEventListener('close', () => { started = false; });
 modal.querySelector('.order-close').onclick = () => modal.close();
@@ -187,16 +183,6 @@ if (form) {
       button.disabled = false;
     }
   });
-}
-const heroAction = one('.hero .actions a[href="/#contact"]');
-if (heroAction && !document.body.classList.contains('collection-preview') && 'IntersectionObserver' in window) {
-  const sticky = heroAction.cloneNode(true);
-  sticky.classList.add('mobile-quote');
-  sticky.hidden = true;
-  document.body.append(sticky);
-  new IntersectionObserver(([entry]) => {
-    sticky.hidden = entry.boundingClientRect.bottom > 0;
-  }).observe(heroAction);
 }
 if (location.hash === '#contact') queueMicrotask(() => {
   const trigger = one('header a[href="/#contact"]');

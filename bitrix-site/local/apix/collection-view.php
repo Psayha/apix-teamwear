@@ -1,5 +1,5 @@
 <?php
-if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 require_once __DIR__.'/faq.php';
 $related=$entry['V2_RELATED'];
 $links=['/production/'=>'О производстве','/prices/'=>'Стоимость пошива','/cases/'=>'Работы APIX','/cases/ice/'=>'Свитер в деталях','/cases/club/'=>'Футболка с орнаментом','/cases/court/'=>'Баскетбол в клубных цветах'];

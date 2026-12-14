@@ -24,22 +24,13 @@ $APPLICATION->AddHeadString('<script type="application/ld+json">'.json_encode([
     "AREA_FILE_SHOW" => "file",
     "PATH" => "/include/apix/work.php",
 ], false); ?>
-<?php if (defined('APIX_COLLECTION_PREVIEW')):
+<?php
     require __DIR__.'/local/apix/workshop.php';
     require __DIR__.'/local/apix/plans.php';
-else: ?>
-<?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
-    "AREA_FILE_SHOW" => "file",
-    "PATH" => "/include/apix/factory.php",
-], false); ?>
-<?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
-    "AREA_FILE_SHOW" => "file",
-    "PATH" => "/include/apix/prices.php",
-], false); ?>
-<?php endif; ?>
+?>
 <?php require __DIR__.'/local/apix/home-reviews.php'; ?>
 <?php require_once __DIR__.'/local/apix/faq.php'; apixFaq(0,0,'home');
-if (defined('APIX_COLLECTION_PREVIEW')) require __DIR__.'/local/apix/location.php'; ?>
+require __DIR__.'/local/apix/location.php'; ?>
 
 <?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
     "AREA_FILE_SHOW" => "file",

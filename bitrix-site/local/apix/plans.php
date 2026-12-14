@@ -1,4 +1,4 @@
-<?php if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+<?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 $block=(int)\Bitrix\Main\Config\Option::get('main','apix_plans_id');
 if (!$block) return;
 ?>

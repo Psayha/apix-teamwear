@@ -1,4 +1,4 @@
-<?php if (!defined('APIX_COLLECTION_PREVIEW')) exit; ?>
+<?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit; ?>
 <section class="jersey" id="try" data-stage="preview">
     <div class="jersey-art">
         <svg viewBox="0 0 520 420" role="img" aria-label="Спинка хоккейного свитера">

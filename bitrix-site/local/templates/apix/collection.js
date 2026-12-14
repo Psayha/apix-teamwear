@@ -27,14 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const firstBreak = document.querySelector('.hero .slogan br');
   if (firstBreak?.previousSibling?.textContent.trim()==='ФОРМА,') firstBreak.replaceWith(' ');
 
-  document.querySelectorAll('a[href^="/"]').forEach(link => {
-    if (/^\/(?:$|(?:catalog|cases|prices|contacts|production|product|privacy|cookies|consent|details)\/)/.test(link.pathname)
-        && link.hash !== '#contact' && !link.closest('#panel')) {
-      const url = new URL(link.href);
-      url.searchParams.set('apix_preview','2');
-      link.href = url.href;
-    }
-  });
   document.querySelectorAll('[data-gallery]').forEach(gallery => {
     const button = gallery.querySelector('.view-toggle');
     if (!button) return;

@@ -10,7 +10,7 @@ foreach ($arResult['ITEMS'] as $item):
     $href = ($arParams['APIX_KIND'] === 'cases' ? '/cases/' : '/product/').rawurlencode($item['CODE']).'/';
     if ($arParams['APIX_KIND'] === 'price'): ?>
 <div><small><?= $sport ?></small><h3><a href="<?= $href ?>"><?= $name ?></a></h3><a class="outline" href="/#contact" data-reference="product:<?= $id ?>" data-sport-request="<?= $sport ?>" data-request="<?= $name ?>">Рассчитать</a></div>
-<?php elseif ($arParams['APIX_KIND'] === 'collection' && defined('APIX_COLLECTION_PREVIEW')): ?>
+<?php elseif ($arParams['APIX_KIND'] === 'collection'): ?>
 <article class="product" id="<?= $this->GetEditAreaId($id) ?>" data-pages="<?= implode(' ',array_map('intval',(array)($item['PROPERTIES']['PAGES']['VALUE'] ?? []))) ?>">
 <?php collectionMedia([
     'NAME'=>$item['~NAME'], 'CODE'=>$item['CODE'],

@@ -1,4 +1,4 @@
-<?php if (!defined('APIX_COLLECTION_PREVIEW')) exit;
+<?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 apixEditStatic('home','Производство и адрес');
 ?>
 <section class="block" id="factory">
