@@ -44,25 +44,18 @@ function apixEditStatic(string $code, string $title): void {
 function apixNavigation(): array {
     static $groups;
     if (isset($groups)) return $groups;
-    $groups=['sports'=>[],'items'=>[],'row'=>[],'models'=>[]];
-    foreach (['pages'=>'catalog','catalog'=>'product'] as $source=>$route) {
-        $block=(int)Option::get('main','apix_'.$source.'_id');
-        if (!$block) continue;
-        $fields=['ID','NAME','CODE'];
-        if ($source==='pages') {
-            $fields=array_merge($fields,['PROPERTY_SHORT_NAME','PROPERTY_SPORT_PAGE','PROPERTY_NAV_ROW']);
-            $property=CIBlockProperty::GetList([],['IBLOCK_ID'=>$block,'CODE'=>'NAV_ROW'])->Fetch();
-            $on=$property ? CIBlockPropertyEnum::GetList([],['PROPERTY_ID'=>$property['ID'],'XML_ID'=>'yes'])->Fetch() : null;
-        }
-        $rows=CIBlockElement::GetList(['SORT'=>'ASC','ID'=>'ASC'],['IBLOCK_ID'=>$block,'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y'],false,false,$fields);
-        while ($r=$rows->Fetch()) {
-            if (!$r['CODE']) continue;
-            $url='/'.$route.'/'.rawurlencode($r['CODE']).'/';
-            $label=($r['PROPERTY_SHORT_NAME_VALUE'] ?? '') ?: $r['NAME'];
-            $group=$route==='product'?'models':(empty($r['PROPERTY_SPORT_PAGE_VALUE'])?'items':'sports');
-            $groups[$group][$url]=$label;
-            if ($route==='catalog' && !empty($on['ID']) && (int)($r['PROPERTY_NAV_ROW_ENUM_ID'] ?? 0)===(int)$on['ID']) $groups['row'][$url]=$label;
-        }
+    $tree=apixCatalogTree();
+    $groups=['roots'=>$tree['roots'],'row'=>[],'models'=>[],'guides'=>array_diff_key(apixGuideLinks(),$tree['roots'])];
+    foreach ($tree['pages'] as $page) {
+        if ($page['featured']) $groups['row'][$page['url']]=$page['label'];
+    }
+    $block=(int)Option::get('main','apix_catalog_id');
+    if (!$block) return $groups;
+    $rows=CIBlockElement::GetList(['SORT'=>'ASC','ID'=>'ASC'],[
+        'IBLOCK_ID'=>$block,'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y'
+    ],false,false,['NAME','CODE']);
+    while ($row=$rows->Fetch()) {
+        if ($row['CODE']) $groups['models']['/product/'.rawurlencode($row['CODE']).'/']=$row['NAME'];
     }
     return $groups;
 }
@@ -77,7 +70,7 @@ function apixInfoLinks() {
     foreach (apixPairs('INFO_LINKS') as [$name,$path]) {
         if (preg_match('~^/(?!/)[a-zA-Z0-9_/#-]*$~D',$path)) $links[$path]=$name;
     }
-    if (!$links) $links=['/production/'=>'Производство','/cases/'=>'Наши работы','/prices/'=>'Комплекты и расчёт','/#work'=>'Как заказать','/contacts/'=>'Контакты'];
+    if (!$links) $links=['/production/'=>'Производство','/cases/'=>'Наши работы','/prices/'=>'Комплекты и расчёт','/order/'=>'Как заказать','/contacts/'=>'Контакты'];
     return $links + array_intersect_key(apixGuideLinks(),['/sizes/'=>true,'/blog/'=>true]);
 }
 function apixDocuments() {

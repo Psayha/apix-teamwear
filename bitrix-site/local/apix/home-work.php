@@ -1,6 +1,6 @@
 <?php if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) { die(); } ?>
 <section class="block" <?=apixBlockArea('work','Заголовок этапов','work')?>>
-<h2><?=apixCopy('work')?></h2><ol class="steps">
+<h2><?=apixBlockHeading('work')?></h2><ol class="steps">
 <li<?=apixBlockArea('step1','Изменить этап')?>><span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
 <h3><?=apixCopy('step1')?></h3><p><?=apixCopy('step1','COPY')?></p></li>
 <li<?=apixBlockArea('step2','Изменить этап')?>><span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.5 7.5"/></svg></span>

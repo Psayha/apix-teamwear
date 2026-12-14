@@ -30,7 +30,7 @@ if (\Bitrix\Main\Config\Option::get('main','apix_catalog_structure') !== '1') {
     }
     \Bitrix\Main\Config\Option::set('main','apix_catalog_structure','1');
 }
-foreach (['product','catalog','cases'] as $kind) {
+foreach (['product','cases'] as $kind) {
     \Bitrix\Main\UrlRewriter::add('s1',['CONDITION'=>'#^/'.$kind.'/[a-z0-9-]+/#','PATH'=>'/'.$kind.'/index.php','RULE'=>'','ID'=>'apix:'.$kind,'SORT'=>1]);
 }
 CIBlock::clearIblockTagCache($catalog);

@@ -2,7 +2,7 @@
 use Bitrix\Main\Config\Option;
 
 if (PHP_SAPI !== 'cli' || !defined('B_PROLOG_INCLUDED')) exit(1);
-if (Option::get('main','apix_services_v1')==='Y') return;
+if (Option::get('main','apix_services_v2')==='Y') return;
 
 (static function () {
     $static=(int)Option::get('main','apix_static_id');
@@ -17,7 +17,7 @@ if (Option::get('main','apix_services_v1')==='Y') return;
     ]);
     apixHomeProperty($static,'GUIDE_LINKS','Страница • Ссылки',[
         'PROPERTY_TYPE'=>'S','MULTIPLE'=>'Y','WITH_DESCRIPTION'=>'Y','COL_COUNT'=>48,
-        'HINT'=>'Описание — подпись. Значение — путь внутри сайта, например /catalog/futbol/.'
+        'HINT'=>'Описание — подпись. Значение — путь внутри сайта, например /cases/. Подразделы появляются автоматически.'
     ]);
     apixHomeProperty($static,'SIZE_CHART','Размерная сетка • Таблица размеров',[
         'PROPERTY_TYPE'=>'S','COL_COUNT'=>60,'ROW_COUNT'=>7,
@@ -108,6 +108,8 @@ if (Option::get('main','apix_services_v1')==='Y') return;
             ]
         ]
     ];
+    if (Option::get('main','apix_services_v1')==='Y') $pages=[];
+    $pages+=require __DIR__.'/extra-services.php';
     foreach ($pages as $code=>$data) {
         $xml='apix_guide_v1_'.$code;
         $row=CIBlockElement::GetList([],['IBLOCK_ID'=>$static,'=CODE'=>$code],false,false,['ID','XML_ID','ACTIVE'])->Fetch();
@@ -131,4 +133,5 @@ if (Option::get('main','apix_services_v1')==='Y') return;
     }
     CIBlock::clearIblockTagCache($static);
     Option::set('main','apix_services_v1','Y');
+    Option::set('main','apix_services_v2','Y');
 })();

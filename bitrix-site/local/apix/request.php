@@ -11,7 +11,7 @@ function finishRequest($state, $field = '') {
     }
     $_SESSION['APIX_REQUEST_STATUS'] = $state;
     $from = parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH);
-    $safe = is_string($from) && preg_match('~^/(?:$|(?:product|catalog|cases|contacts|prices|production)/(?:[a-z0-9-]+/)?)$~D', $from);
+    $safe = is_string($from) && preg_match('~^/(?:$|(?:product|catalog|cases|contacts|prices|production|teamwear|sewing|printing|brands|order|delivery|sizes|blog)/(?:[a-z0-9-]+/)?)$~D', $from);
     LocalRedirect(($safe ? $from : '/').'#contact', true, '303 See Other');
     exit;
 }

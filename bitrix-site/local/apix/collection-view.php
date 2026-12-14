@@ -1,9 +1,10 @@
 <?php
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 require_once __DIR__.'/faq.php';
-$related=$entry['V2_RELATED'];
+$relatedPage=$tree['pages'][$entry['RELATED_PAGE'] ?? 0] ?? null;
+$related=$relatedPage['url'] ?? $entry['V2_RELATED'];
 $links=['/production/'=>'О производстве','/prices/'=>'Комплекты и расчёт','/cases/'=>'Работы APIX','/cases/ice/'=>'Свитер в деталях','/cases/club/'=>'Футболка с орнаментом','/cases/court/'=>'Баскетбол в клубных цветах'];
-foreach ($pages as $code=>$row) $links['/catalog/'.$code.'/']=$row['NAME'];
+if ($relatedPage) $links[$related]=$relatedPage['name'];
 $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
 ?>
 <div class="collection" data-kind="<?=$kind?>" data-category="<?= (int)($page['ID'] ?? $primary['ID'] ?? 0) ?>" data-direction="<?=htmlspecialcharsbx($page['NAME'] ?? '')?>">
@@ -18,23 +19,15 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
     <?php if ($kind==='catalog'): ?>
         <?php if (!$page): ?>
             <nav class="tag-groups" aria-label="Разделы каталога">
-                <?php
-                $directions=['sports'=>[], 'items'=>[]];
-                foreach ($pages as $code=>$row) {
-                    $group=empty($row['PROPERTY_SPORT_PAGE_VALUE'])?'items':'sports';
-                    $directions[$group][$code]=($row['PROPERTY_SHORT_NAME_VALUE'] ?? '') ?: $row['NAME'];
-                }
-                foreach ($directions as $group=>$choices):
-                    if (!$choices) continue;
-                    if ($group==='items'): ?>
-                        <details class="item-picker"><summary>По типу изделия <span><?=count($choices)?></span></summary>
-                    <?php endif; ?>
-                    <div class="filters" role="group" aria-label="<?=$group==='items'?'Изделия':'Виды спорта'?>">
-                        <?php foreach ($choices as $code=>$label): ?>
-                            <a class="filter" href="/catalog/<?=rawurlencode($code)?>/"><?=htmlspecialcharsbx($label)?></a>
-                        <?php endforeach; ?>
+                <?php foreach ($tree['roots'] as $url=>$group): ?>
+                    <div class="tag-branch">
+                        <h2><?php apixNavLinks([$url=>$group['title']]); ?></h2>
+                        <div class="filters">
+                            <?php foreach ($group['children'] as $child=>$label): ?>
+                                <a class="filter"<?=apixDirectionArea(['ID'=>$tree['paths'][$child]],'catalog')?> href="<?=htmlspecialcharsbx($child)?>"><?=htmlspecialcharsbx($label)?></a>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
-                    <?php if ($group==='items'): ?></details><?php endif; ?>
                 <?php endforeach; ?>
             </nav>
         <?php endif;
@@ -63,7 +56,7 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
             <div><dt>Нужны ли разные фамилии?</dt><dd>Если да, подготовьте список с написанием каждой фамилии и размером бомбера.</dd></div></dl>
             <?php endif; ?>
             <section class="collection-call">
-                <div><h2><?= $models?'Пошив для команды':'Пошив по вашему образцу' ?></h2>
+                <div><h2><?= $branch['parent']==='/printing/'?'Обсудить макет':($models?'Пошив для команды':'Пошив по вашему образцу') ?></h2>
                 <p>Приложите фото или эскиз к заявке. Если уже знаете тираж и дату, укажите их в деталях заказа.</p></div>
                 <?php collectionCTA($cta,'Категория'); ?>
             </section>

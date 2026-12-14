@@ -8,12 +8,14 @@ apixHomeArea('apix_footer','Контакты и меню'); ?>
         <a href="<?=apixVk()?>">ВКонтакте</a><a href="/#contact" class="btn"><?=apixCopy('footer','CTA')?></a>
     </div>
     <div><b><?=apixCopy('footer')?></b><?php apixNavLinks(apixInfoLinks()); ?></div>
-    <div><b><?=apixCopy('footer','COPY')?></b><?php apixNavLinks($menu['sports']); ?></div>
-    <div class="footer-items"><b><a href="/catalog/"><?=apixCopy('footer','SECONDARY')?></a></b><div><?php apixNavLinks($menu['items']); ?></div></div>
+    <?php foreach ($menu['roots'] as $parent=>$group): ?>
+        <div class="footer-branch<?=count($group['children'])>10?' footer-items':''?>">
+            <b><?php apixNavLinks([$parent=>$group['title']]); ?></b>
+            <div><?php apixNavLinks($group['children']); ?></div>
+        </div>
+    <?php endforeach; ?>
 </div>
-<?php if ($footerGuides=array_diff_key(apixGuideLinks(),apixInfoLinks())): ?>
-<nav class="footer-guides" aria-label="Услуги APIX"><?php apixNavLinks($footerGuides); ?></nav>
-<?php endif; ?>
+<nav class="footer-guides" aria-label="Услуги APIX"><a href="/catalog/">Весь каталог</a><?php apixNavLinks(array_diff_key($menu['guides'],apixInfoLinks())); ?></nav>
 <div class="footer-law"><span>© <?=date('Y')?> APIX</span><?php apixNavLinks(apixDocuments()); ?><button type="button" data-privacy-settings><?=apixCopy('cookies')?></button></div>
 </footer>
 <aside class="cookie-note"<?=apixBlockArea('cookies','Текст уведомления')?> aria-label="<?=apixCopy('cookies')?>" hidden>

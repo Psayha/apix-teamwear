@@ -25,8 +25,11 @@ apixHomeArea('factory','Производство, ткани и услуги');
     <?php foreach (apixPairs('FABRICS') as [$name,$body]): ?><div><b><?=htmlspecialcharsbx($name)?></b><span><?=htmlspecialcharsbx($body)?></span></div><?php endforeach; ?>
 </div>
 <div class="services" aria-label="Услуги производства">
-    <?php foreach (apixPairs('SEWING_SERVICES') as $i=>[$name,$body]): ?>
+    <?php foreach (apixPairs('SEWING_SERVICES') as $i=>[$name,$body]):
+        $destination=apixGuidePages()[apixStatic()['SERVICE_PAGE_'.($i+1)] ?? 0] ?? null; ?>
         <article<?=$i===1?' id="brands"':''?>><h2><?=htmlspecialcharsbx($name)?></h2>
-        <p><?=htmlspecialcharsbx($body)?></p><a class="ul" href="/#contact" data-request="<?=htmlspecialcharsbx($name)?>">Обсудить заказ</a></article>
+        <p><?=htmlspecialcharsbx($body)?></p>
+        <?php if ($destination): ?><a class="ul" href="<?=htmlspecialcharsbx($destination['url'])?>">Подробнее</a>
+        <?php else: ?><a class="ul" href="/#contact" data-request="<?=htmlspecialcharsbx($name)?>">Обсудить заказ</a><?php endif; ?></article>
     <?php endforeach; ?>
 </div></section>

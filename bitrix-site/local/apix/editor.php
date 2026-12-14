@@ -6,7 +6,7 @@ function apixBlocks(): array {
     static $blocks;
     if (isset($blocks)) return $blocks;
     $blocks=[];
-    $fields=['HEADING','COPY','CTA','SECONDARY','SLOGAN'];
+    $fields=['HEADING','COPY','CTA','SECONDARY','SLOGAN','LANDING'];
     $id=(int)Option::get('main','apix_blocks_id');
     if (!$id || Option::get('main','apix_home_editor_v1')!=='Y') {
         foreach (require __DIR__.'/block-defaults.php' as $code=>$row) {
@@ -26,6 +26,11 @@ function apixBlocks(): array {
 }
 function apixCopy(string $code,string $field='HEADING'): string {
     return htmlspecialcharsbx(apixBlocks()[$code][$field] ?? '');
+}
+function apixBlockHeading(string $code): string {
+    $label=apixCopy($code);
+    $url=apixGuidePages()[apixBlocks()[$code]['LANDING'] ?? 0]['url'] ?? '';
+    return $url ? '<a href="'.htmlspecialcharsbx($url).'">'.$label.'</a>' : $label;
 }
 function apixPhoto(string $code,string $fallback): string {
     $id=apixBlocks()[$code]['IMAGE'] ?? 0;

@@ -21,10 +21,15 @@ apixHomeArea('apix_info','Изменить меню'); ?>
     <nav id="home-nav" aria-label="О компании"><?php apixNavLinks(apixInfoLinks()); ?><a href="tel:<?=apixPhone(true)?>"><?=apixPhone()?></a><a href="<?=apixVk()?>">ВКонтакте</a></nav>
     <div class="catalog-panel" id="catalog-panel" hidden>
         <div class="panel-top"><a href="/catalog/">Весь каталог</a><button type="button" aria-label="Закрыть каталог">×</button></div>
-        <div class="panel-links"><?php foreach (['sports'=>'По видам спорта','items'=>'По типу изделия','models'=>'Модели'] as $group=>$label): ?>
-            <div class="panel-<?=$group?>"><strong><?=$label?></strong><div><?php apixNavLinks($apixMenu[$group]); ?></div></div>
-        <?php endforeach; ?>
-        <?php if (apixGuideLinks()): ?><div class="panel-guides"><strong>Услуги и материалы</strong><div><?php apixNavLinks(apixGuideLinks()); ?></div></div><?php endif; ?>
+        <div class="panel-links">
+            <?php foreach ($apixMenu['roots'] as $parent=>$group): ?>
+                <div class="panel-branch<?=count($group['children'])>10?' panel-items':''?>">
+                    <strong><?php apixNavLinks([$parent=>$group['title']]); ?></strong>
+                    <div><?php apixNavLinks($group['children']); ?></div>
+                </div>
+            <?php endforeach; ?>
+            <div class="panel-models"><strong>Модели</strong><div><?php apixNavLinks($apixMenu['models']); ?></div></div>
+            <?php if ($apixMenu['guides']): ?><div class="panel-guides"><strong>Услуги и материалы</strong><div><?php apixNavLinks($apixMenu['guides']); ?></div></div><?php endif; ?>
         </div>
         <p hidden role="status">Ничего не нашли. Попробуйте другое название или откройте весь каталог.</p>
     </div>

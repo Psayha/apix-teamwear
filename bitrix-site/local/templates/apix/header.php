@@ -28,7 +28,7 @@
 <?php
 // Public scripts left by the installation wizard also load the site header.
 $publicPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-if (!defined('APIX_ERROR_PAGE') && !preg_match('~^/(?:$|index\.php$|(?:catalog|product|cases|contacts|prices|production|privacy|cookies|consent|details|teamwear|sewing|printing|sizes|blog|bitrix)(?:/|$))~D', (string)$publicPath)) {
+if (!defined('APIX_ERROR_PAGE') && !preg_match('~^/(?:$|index\.php$|(?:catalog|product|cases|contacts|prices|production|privacy|cookies|consent|details|teamwear|sewing|printing|sizes|brands|order|delivery|blog|bitrix)(?:/|$))~D', (string)$publicPath)) {
     require $_SERVER['DOCUMENT_ROOT'].'/local/apix/not-found.php';
     require $_SERVER['DOCUMENT_ROOT'].'/bitrix/footer.php';
     exit;

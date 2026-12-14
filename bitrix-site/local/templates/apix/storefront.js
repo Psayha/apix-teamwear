@@ -7,11 +7,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const header = document.querySelector('.apix-header');
   const clean = text => text.toLowerCase().replace(/ё/g, 'е').trim();
   const links = [...panel.querySelectorAll('.panel-links a')];
+  let matches = links;
   function filter() {
     const words = clean(search.value).split(/\s+/);
-    for (const link of links) link.hidden = !words.every(word => clean(link.textContent).includes(word));
-    for (const group of panel.querySelectorAll('.panel-links>div')) group.hidden = !group.querySelector('a:not([hidden])');
-    panel.querySelector('p').hidden = links.some(link => !link.hidden);
+    matches = links.filter(link => words.every(word => clean(link.textContent).includes(word)));
+    for (const link of links) link.hidden = !matches.includes(link);
+    for (const group of panel.querySelectorAll('.panel-links>div')) {
+      group.hidden = !group.querySelector('a:not([hidden])');
+      const heading = group.querySelector('strong a');
+      if (heading && !group.hidden) heading.hidden = false;
+    }
+    panel.querySelector('p').hidden = matches.length > 0;
   }
   function toggle(open) {
     panel.hidden = !open;
@@ -30,7 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
   search.form.onsubmit = event => {
     event.preventDefault();
     toggle(true);
-    const matches = links.filter(a => !a.hidden);
     if (matches.length===1) matches[0].click();
     else if (matches.length) matches[0].focus();
   };
@@ -43,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.key==='ArrowDown' && [opener,search].includes(event.target)) {
       event.preventDefault();
       toggle(true);
-      panel.querySelector('.panel-links a:not([hidden])')?.focus();
+      matches[0]?.focus();
     }
   });
   document.addEventListener('click', event => {

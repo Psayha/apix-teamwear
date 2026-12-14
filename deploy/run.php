@@ -6,6 +6,7 @@ try {
     require __DIR__.'/prepare.php';
     require __DIR__.'/services.php';
     require __DIR__.'/blog.php';
+    require __DIR__.'/hierarchy.php';
     if (\Bitrix\Main\Config\Option::get('main','apix_storefront_v1') !== 'Y'
         || !(int)\Bitrix\Main\Config\Option::get('main','apix_plans_id')) {
         throw new RuntimeException('Storefront setup incomplete');

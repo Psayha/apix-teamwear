@@ -3,7 +3,7 @@
 <?php if ($homePages['clothes']):
 require_once __DIR__.'/collection-media.php';
 $GLOBALS['apixHomeClothesFilter']=['PROPERTY_PAGES'=>array_keys($homePages['clothes'])]; ?>
-<h2<?=apixBlockArea('clothes','Заголовок и кнопка')?>><?=apixCopy('clothes')?></h2>
+<h2<?=apixBlockArea('clothes','Заголовок и кнопка')?>><?=apixBlockHeading('clothes')?></h2>
 <?php if (array_keys($homePages['sport'])!==array_keys($homePages['clothes'])): ?>
 <div class="filters">
 <button type="button" class="filter" aria-pressed="true">Все</button>

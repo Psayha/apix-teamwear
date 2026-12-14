@@ -95,17 +95,19 @@
 .model-wide .model-copy {padding:clamp(24px,4vw,60px)}
 .model-wide .model-frame {aspect-ratio:1.13}
 .model-wide .model-actions {justify-content:start;gap:22px}
-.collection .tag-groups {display:flex;flex-wrap:wrap;align-items:start;gap:0 32px;margin:0;padding:5px 0;border-block:1px solid var(--edge)}
+.collection .tag-groups {margin:0;border-bottom:1px solid var(--edge)}
+.collection .tag-branch {display:grid;grid-template-columns:minmax(180px,23%) minmax(0,1fr);gap:28px;padding-block:16px;border-top:1px solid var(--edge)}
+.collection .tag-branch h2 {margin:0;padding:9px 0;font:650 clamp(18px,1.5vw,22px)/1.22 'Golos Text',sans-serif;color:var(--forest);text-transform:none;letter-spacing:-.02em}
+body.apix-site .collection .tag-branch h2 a:hover {text-decoration:underline;text-underline-offset:5px}
+@media(max-width:740px) {
+  .collection .tag-branch {grid-template-columns:minmax(0,1fr);gap:0;padding-block:8px}
+}
 .collection .tag-groups .filters {display:flex;flex-wrap:wrap;gap:0 26px;margin:0;overflow:visible}
 .collection .tag-groups .filter {padding:0;min-height:44px;font:550 16px/1.35 'Golos Text',sans-serif;color:#15231f;border:0;transform:none}
 .collection .tag-groups .filter:hover {color:var(--spark);text-decoration:underline;text-underline-offset:5px}
-.collection .item-picker {margin-left:auto;border:0}
-.collection .item-picker[open] {width:100%;border-top:1px solid var(--edge)}
-.collection .item-picker[open] .filters {padding-block:4px 12px}
-.collection .item-picker summary,.collection .model-compare summary {cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:start;padding:0;gap:10px;font:600 16px/1.35 'Golos Text',sans-serif;color:var(--spark);list-style:none}
-.collection .item-picker summary span {font-size:13px;color:var(--muted);font-weight:400}
-.collection :is(.item-picker,.model-compare) summary::after {content:'+';font:400 22px/1 'Golos Text',sans-serif;transform:none}
-.collection :is(.item-picker,.model-compare)[open] summary::after {content:'−'}
+.collection .model-compare summary {cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:start;padding:0;gap:10px;font:600 16px/1.35 'Golos Text',sans-serif;color:var(--spark);list-style:none}
+.collection .model-compare summary::after {content:'+';font:400 22px/1 'Golos Text',sans-serif;transform:none}
+.collection .model-compare[open] summary::after {content:'−'}
 .collection .direction-question {font:620 clamp(20px,1.9vw,28px)/1.28 'Golos Text',sans-serif;letter-spacing:-.02em;text-transform:none;text-wrap:pretty;margin:26px 0 0}
 .collection .direction-question + p {margin-top:8px}
 .collection .model-copy .tile-measure {margin-top:0;font-size:15px}
@@ -197,8 +199,6 @@
   .apix-site #order-modal {padding:22px 18px}
   .collection .tag-groups .filters {column-gap:20px}
   .collection .tag-groups .filter {font-size:15px}
-  .collection .item-picker {width:100%;border-top:1px solid var(--edge)}
-  .collection .item-picker summary::after {margin-left:auto}
   .collection-total {margin-bottom:64px}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -282,7 +282,7 @@
   .apix-site #catalog .model-frame {aspect-ratio:4/5}
 }
 .apix-site main>.block>h2 {max-width:none;letter-spacing:-.032em;font-weight:760;font-size:clamp(30px,3.2vw,48px)}
-.apix-site .collection .tag-groups>.filters .filter,.apix-site .point-tabs button {min-width:44px}
+.apix-site .collection .tag-groups .filters .filter,.apix-site .point-tabs button {min-width:44px}
 .apix-site #order-modal form .agree {min-height:44px;align-items:center}
 .apix-site .collection #faq .text-action {margin-top:8px}
 .apix-site .model-card .frame-caption {pointer-events:none}

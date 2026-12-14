@@ -11,7 +11,12 @@ if (!\Bitrix\Main\Loader::includeModule('iblock')) {
 require_once __DIR__.'/local/apix/guide-links.php';
 $guides = apixGuideLinks();
 $routes = array_merge(['/', '/catalog/', '/cases/', '/production/', '/prices/', '/contacts/'],array_keys($guides));
-$sources = ['catalog'=>'pages', 'product'=>'catalog', 'cases'=>'cases'];
+if (!(int)Option::get('main','apix_pages_id')) {
+    http_response_code(503);
+    exit;
+}
+$routes=array_merge($routes,array_keys(apixCatalogTree()['paths']));
+$sources = ['product'=>'catalog', 'cases'=>'cases'];
 if (isset($guides['/blog/'])) $sources['blog']='blog';
 foreach ($sources as $prefix=>$source) {
     $id = (int)Option::get('main', 'apix_'.$source.'_id');

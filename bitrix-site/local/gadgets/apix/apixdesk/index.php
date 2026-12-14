@@ -23,6 +23,10 @@ if (!$ids) return;
 $escape = static fn($s)=>htmlspecialcharsbx((string)$s);
 $url = static function ($key, $element=null) use ($ids,$escape) {
     $params = ['type'=>'apix','IBLOCK_ID'=>$ids[$key],'lang'=>LANGUAGE_ID,'find_section_section'=>-1];
+    if ($key==='pages' && $element===null) {
+        $params['find_section_section']=0;
+        return '/bitrix/admin/iblock_list_admin.php?'.$escape(http_build_query($params));
+    }
     if ($element !== null) $params['ID'] = (int)$element;
     $file = $element === null ? 'iblock_element_admin' : 'iblock_element_edit';
     return '/bitrix/admin/'.$file.'.php?'.$escape(http_build_query($params));
@@ -63,6 +67,7 @@ $actions = array_filter($actions,static fn($a)=>isset($ids[$a[0]]) && ($a[0]==='
         <?php endif; ?>
             <h3>Памятка редактора</h3>
             <details><summary>Как добавить изделие в каталог?</summary>Выберите «Добавить изделие». Заполните название, символьный код и вид спорта, загрузите фото. В поле «Показывать на страницах» выберите нужные направления. Сохраните и проверьте карточку на сайте.</details>
+            <details><summary>Как перенести подраздел?</summary>В «Страницах каталога» откройте нужную страницу. На вкладке «Разделы» выберите основной раздел и сохраните. Адрес и ссылки в меню обновятся. Текст родительской страницы меняется в «Страницах и контактах».</details>
             <details><summary>Где поменять баннер и фотографии?</summary>В «Блоках главной» откройте «Первый экран» для текста и кнопок. Для замены фотографий выберите нужную запись «Коллаж». Проверьте результат на главной.</details>
             <details><summary>Как обновить контакты и карту?</summary>Откройте «Изменить контакты». Телефон и адрес цеха задаются отдельно от реквизитов. Для карты используйте поле «Яндекс Карты».</details>
             <?php if (isset($ids['requests'])): ?>

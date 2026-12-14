@@ -12,18 +12,18 @@ $titles = ['catalog'=>'Каталог спортивной одежды','produc
 $title = $titles[$kind] ?? '';
 $description = ['catalog'=>'Выберите экипировку по виду спорта или типу изделия.','prices'=>'Состав комплекта, тираж и нанесение определяют стоимость пошива.','cases'=>'Игровая и тренировочная форма в фотографиях и историях команд.','production'=>'Как в Чебоксарах шьют одежду в цветах команды.','contacts'=>'Связаться с производством APIX в Чебоксарах.'][$kind] ?? '';
 $pagesId = (int)Option::get('main','apix_pages_id');
-$pages = [];
-if ($kind === 'catalog' && $pagesId) {
-    $rows = CIBlockElement::GetList(['SORT'=>'ASC','ID'=>'ASC'], ['IBLOCK_ID'=>$pagesId,'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y'], false, false, ['ID','NAME','CODE','PREVIEW_TEXT','PROPERTY_SPORT_PAGE','PROPERTY_SHORT_NAME']);
-    while ($row=$rows->Fetch()) $pages[$row['CODE']]=$row;
+$tree=apixCatalogTree();
+$page=null;
+if ($kind==='catalog' && isset($tree['paths'][$path])) {
+    $page=CIBlockElement::GetList([],['IBLOCK_ID'=>$pagesId,'ID'=>$tree['paths'][$path],'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y'],
+        false,false,['ID','NAME','CODE','PREVIEW_TEXT','PROPERTY_SPORT_PAGE'])->Fetch();
 }
-$page = $pages[$slug] ?? null;
 $detail = $kind === 'product' || ($kind === 'cases' && $slug !== '');
 $item = false;
 if ($detail && $slug !== '') {
     $item=CIBlockElement::GetList([],['IBLOCK_ID'=>$kind==='cases'?$cases:$catalog,'=CODE'=>$slug,'ACTIVE'=>'Y','ACTIVE_DATE'=>'Y','CHECK_PERMISSIONS'=>'Y'],false,false,['ID','NAME','PREVIEW_TEXT'])->Fetch();
 }
-$invalid = count($parts)>2 || ($detail && !$item) || (!$detail && $slug && ($kind!=='catalog' || !$page));
+$invalid = ($kind==='catalog' && $path!=='/catalog/' && !$page) || count($parts)>2 || ($detail && !$item) || (!$detail && $slug && ($kind!=='catalog' || !$page));
 if ($invalid) {
     require $_SERVER['DOCUMENT_ROOT'].'/local/apix/not-found.php';
     require $_SERVER['DOCUMENT_ROOT'].'/bitrix/footer.php'; return;
@@ -43,13 +43,16 @@ if ($kind==='product') $title=$item['NAME'].' на заказ';
 $APPLICATION->SetTitle($title);
 $APPLICATION->SetPageProperty('title',($seo['ELEMENT_META_TITLE'] ?? '') ?: $title.' — APIX');
 $APPLICATION->SetPageProperty('description',($seo['ELEMENT_META_DESCRIPTION'] ?? '') ?: $description);
-$canonical='/'.$kind.'/'.($slug!==''?rawurlencode($slug).'/':'');
+$canonical=$page ? $tree['pages'][$page['ID']]['url'] : '/'.$kind.'/'.($slug!==''?rawurlencode($slug).'/':'');
 $APPLICATION->AddHeadString('<link rel="canonical" href="https://apixsport.ru'.$canonical.'">',true);
 $crumbs = [['/', 'Главная']];
-if ($slug !== '') {
-    $crumbs[] = $kind === 'cases' ? ['/cases/', 'Наши работы'] : ['/catalog/', 'Каталог'];
+$branch=$tree['pages'][$page['ID'] ?? $primary['ID'] ?? 0] ?? null;
+if ($branch) {
+    $crumbs[]=[$branch['parent'],$tree['roots'][$branch['parent']]['title']];
+    if ($kind==='product') $crumbs[]=[$branch['url'],$branch['label']];
+} elseif ($slug!=='') {
+    $crumbs[]=$kind==='cases' ? ['/cases/','Наши работы'] : ['/catalog/','Каталог'];
 }
-if (!empty($primary)) $crumbs[] = ['/catalog/'.$primary['CODE'].'/', $primary['SHORT_NAME'] ?: $primary['NAME']];
 $crumbs[] = [$canonical, $title];
 $breadcrumbs = [];
 foreach ($crumbs as $i=>[$url,$label]) {

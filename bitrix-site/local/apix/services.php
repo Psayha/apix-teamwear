@@ -3,7 +3,7 @@ use Bitrix\Main\Config\Option;
 use Bitrix\Main\Page\Asset;
 use Bitrix\Iblock\InheritedProperty\ElementValues;
 
-if (!in_array($serviceCode ?? '', ['teamwear','sewing','printing','sizes'], true)) {
+if (!in_array($serviceCode ?? '', ['teamwear','sewing','printing','sizes','brands','order','delivery'], true)) {
     http_response_code(404);
     exit;
 }
@@ -27,9 +27,11 @@ $title=($seo['ELEMENT_PAGE_TITLE'] ?? '') ?: $service['NAME'];
 $intro=trim($service['V2_ANSWER'] ?? '');
 $action=trim($service['V2_ACTION_TEXT'] ?? '');
 $notes=is_array($service['GUIDE_ROWS'] ?? null) ? $service['GUIDE_ROWS'] : [];
+$tree=apixCatalogTree();
+$children=$tree['roots'][$servicePath]['children'] ?? [];
 $links=[];
 foreach ((array)($service['GUIDE_LINKS'] ?? []) as $link) {
-    if (is_array($link) && preg_match('~^/(?!/)[a-zA-Z0-9_/#-]*$~D',$link[1])) $links[$link[1]]=$link[0];
+    if (is_array($link) && ($link[1]==='/catalog/' || !str_starts_with($link[1],'/catalog/')) && preg_match('~^/(?!/)[a-zA-Z0-9_/#-]*$~D',$link[1])) $links[$link[1]]=$link[0];
 }
 $chart=[];
 if ($serviceCode==='sizes' && trim($service['SIZE_CHART'] ?? '')!=='') {
@@ -76,7 +78,13 @@ apixEditArea('faq','static',$id,'Изменить вопросы и ответы
                     <div class="guide-photo"><?php collectionImage($media['PREVIEW_PICTURE'],($service['GUIDE_ALT'] ?? '') ?: $title,true); ?></div>
                 <?php endif; ?>
             </div>
-            <?php if ($links): ?>
+            <?php if ($children): ?>
+                <nav class="guide-links" aria-label="Подразделы">
+                    <?php foreach ($children as $url=>$name): ?>
+                        <a<?=apixDirectionArea(['ID'=>$tree['paths'][$url]],'guide')?> href="<?=htmlspecialcharsbx($url)?>"><?=htmlspecialcharsbx($name)?></a>
+                    <?php endforeach; ?>
+                </nav>
+            <?php elseif ($links): ?>
                 <div class="guide-links"><?php apixNavLinks($links); ?></div>
             <?php endif; ?>
         </div>
@@ -111,6 +119,9 @@ apixEditArea('faq','static',$id,'Изменить вопросы и ответы
                         </dl>
                     <?php endif; ?>
                 </section>
+            <?php endif; ?>
+            <?php if ($children && $links): ?>
+                <nav class="guide-links" aria-label="По теме"><?php apixNavLinks(array_diff_key($links,$children)); ?></nav>
             <?php endif; ?>
             <?php if (trim($service['TEXT'])!==''): ?>
                 <div class="collection-total">

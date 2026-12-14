@@ -62,7 +62,7 @@ $mapped=!empty($entry['V2_PHOTO_ID']) && $entry['V2_PHOTO_ID']==$entry['PREVIEW_
 </dl>
 <?php if ($showSketch) require __DIR__.'/jersey.php'; ?>
 <?php if ($work): collectionWork($work);
-elseif (preg_match('~^/catalog/[a-z0-9-]+/$~D',$related)): ?>
+elseif (isset($tree['paths'][$related])): ?>
     <a class="text-action" href="<?=htmlspecialcharsbx($related)?>">Посмотреть направление</a>
 <?php endif; ?>
 <section class="collection-call" data-stage="price">

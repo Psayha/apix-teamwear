@@ -98,9 +98,7 @@ if (!empty($entry['ID']) && $APPLICATION->GetShowIncludeAreas()) {
 }
 $primary=null;
 $work=null;
-if ($kind==='product') {
-    if (!empty($entry['V2_PRIMARY_PAGE'])) $primary=collectionEntries($pagesId,['ID'=>(int)$entry['V2_PRIMARY_PAGE']])[$entry['V2_PRIMARY_PAGE']] ?? null;
-}
+if ($kind==='product' && !empty($entry['V2_PRIMARY_PAGE'])) $primary=['ID'=>(int)$entry['V2_PRIMARY_PAGE']];
 if ($kind==='product' || $page) {
     if (!empty($entry['V2_WORK'])) $work=collectionEntries($cases,['ID'=>(int)$entry['V2_WORK']])[$entry['V2_WORK']] ?? null;
 }
