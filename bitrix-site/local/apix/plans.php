@@ -1,9 +1,11 @@
 <?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 $block=(int)\Bitrix\Main\Config\Option::get('main','apix_plans_id');
 if (!$block) return;
+apixHomeArea('apix_plans','Заголовок и описание');
+apixHomeArea('apix_club','Баннер клуба');
 ?>
 <section class="block" id="prices">
-<h2><?=apixSetting('PLANS_TITLE')?></h2>
+<h2 id="apix_plans"><?=apixSetting('PLANS_TITLE')?></h2>
 <p><?=apixSetting('PLANS_LEAD')?></p>
 <?php $APPLICATION->IncludeComponent('bitrix:news.list','plans',[
     'IBLOCK_TYPE'=>'apix','IBLOCK_ID'=>$block,'NEWS_COUNT'=>100,'SORT_BY1'=>'SORT','SORT_ORDER1'=>'ASC',
@@ -13,7 +15,7 @@ if (!$block) return;
 ],false); ?>
 <?php if (apixSetting('CLUB_TITLE')):
     $photo=CFile::GetPath((int)(apixStatic()['CLUB_PHOTO'] ?? 0)) ?: SITE_TEMPLATE_PATH.'/assets/team-wall/training.webp'; ?>
-    <div class="club-promo"><img src="<?=htmlspecialcharsbx($photo)?>" width="800" height="540" loading="lazy" alt="">
+    <div class="club-promo" id="apix_club"><img src="<?=htmlspecialcharsbx($photo)?>" width="800" height="540" loading="lazy" alt="">
         <div><h3><?=apixSetting('CLUB_TITLE')?></h3><p><?=apixSetting('CLUB_TEXT')?></p>
         <a class="btn" href="/#contact" data-origin="Клуб" data-request="Экипировка всего клуба"><?=apixSetting('CLUB_CTA') ?: 'Обсудить заказ'?></a></div>
     </div>

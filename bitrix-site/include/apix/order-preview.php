@@ -1,7 +1,7 @@
 <?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit; ?>
 <section class="block" id="contact">
-<h2>Узнать цену и срок пошива</h2>
-<p>Оставьте телефон. Менеджер уточнит детали и рассчитает заказ.</p>
+<h2><?=apixCopy('order')?></h2>
+<p><?=apixCopy('order','COPY')?></p>
 <div class="contactgrid"><form method="post" action="/local/apix/request.php" enctype="multipart/form-data">
 <?=bitrix_sessid_post()?>
 <input type="hidden" name="token" value="<?=bin2hex(random_bytes(16))?>">
@@ -24,5 +24,5 @@
 <input type="hidden" name="consent_rev" value="2026-12-12">
 <label class="agree"><input required type="checkbox" name="consent" value="1"><span>Даю <a href="/consent/" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span></label>
 <a class="policy-link" href="/privacy/" target="_blank" rel="noopener">Политика обработки данных</a>
-<button type="submit" class="btn">Запросить расчёт</button><output aria-live="polite"></output>
+<button type="submit" class="btn"><?=apixCopy('order','CTA')?></button><output aria-live="polite"></output>
 </form></div></section>

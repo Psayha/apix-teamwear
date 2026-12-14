@@ -19,11 +19,11 @@ if (!($doc=apixStatic($apixDocument))) {
     <?php endforeach; ?>
     <h2>Сведения об операторе</h2>
     <?php if (!$draft): ?>
-    <p><?=apixSetting('OPERATOR')?><br><?=apixSetting('REG_NUMBER')?><br><?=apixSetting('LEGAL_ADDRESS')?><br><?=apixSetting('LEGAL_EMAIL')?><br><?=apixSetting('OFFICE_HOURS')?></p>
+    <p><?=implode('<br>',array_filter(array_map('apixSetting',['OPERATOR','REG_NUMBER','LEGAL_ADDRESS','LEGAL_EMAIL','OFFICE_HOURS'])))?></p>
     <?php else: ?>
     <p>APIX · apixsport.ru. По вопросам обработки данных и отзыва согласия свяжитесь с производством по телефону.</p>
     <?php endif; ?>
-    <p>Производство — <?=apixSetting('WORK_ADDRESS')?>. Телефон <a href="tel:+79373888933">+7 (937) 388-89-33</a>.</p>
+    <p>Телефон производства <a href="tel:<?=apixPhone(true)?>"><?=apixPhone()?></a>.</p>
     <?php if ($apixDocument==='cookies'): ?><button class="btn" data-privacy-settings>Настроить cookie</button><?php endif; ?>
     </div></div>
 <?php }

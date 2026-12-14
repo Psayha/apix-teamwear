@@ -19,7 +19,27 @@ if (menuToggle) {
 
 
 if (document.querySelector('.hero .wall')) {
-const extra="/local/templates/apix/assets/team-wall/tunnel.webp";const d=document.querySelector('dialog:not(#order-modal)');document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{d.querySelector('h2').textContent=b.querySelector('b,.tag').textContent;d.querySelector('img').src=b.querySelector('img').src;d.showModal()});d.querySelector('button').onclick=()=>d.close();const last=document.querySelector('.tile:last-child img'),original=last.src;setInterval(()=>{if(!document.hidden&&!d.open&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!last.parentElement.matches(':hover,:focus')){last.src=last.src===original?extra:original;last.nextElementSibling.textContent=last.src===original?'Волейбол':'Выход команды';last.animate([{opacity:.3},{opacity:1}],400)}},4000)
+  const gallery = document.querySelector('dialog:not(#order-modal)');
+  const tiles = document.querySelectorAll('.hero .tile');
+  tiles.forEach(tile => tile.onclick = () => {
+    gallery.querySelector('h2').textContent = tile.querySelector('.tag').textContent;
+    gallery.querySelector('img').src = tile.querySelector('img').src;
+    gallery.showModal();
+  });
+  gallery.querySelector('button').onclick = () => gallery.close();
+  const tile = document.querySelector('.tile[data-next-photo]');
+  if (tile) {
+    const photo = tile.querySelector('img'), label = tile.querySelector('.tag');
+    const original = {src:photo.src, label:label.textContent};
+    let alternate = false;
+    setInterval(() => {
+      if (document.hidden || gallery.open || matchMedia('(prefers-reduced-motion:reduce)').matches || tile.matches(':hover,:focus')) return;
+      alternate = !alternate;
+      photo.src = alternate ? tile.dataset.nextPhoto : original.src;
+      label.textContent = alternate ? tile.dataset.nextLabel : original.label;
+      photo.animate([{opacity:.3},{opacity:1}],400);
+    },4000);
+  }
 }
 const all = selector => [...document.querySelectorAll(selector)];
 const one = selector => document.querySelector(selector);

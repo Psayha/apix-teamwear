@@ -186,3 +186,5 @@ body.apix-site:has(.apix-header [aria-expanded=true]) .cookie-note {display:none
   .apix-header .catalog-search input {font-size:15px}
   #catalog .products .product:has(.alternate) .frame-caption {font-size:9px}
 }
+
+.apix-site .apix-editor-note {margin:24px 0;padding:16px;border:1px dashed #81a99e;color:#005947;font-size:15px}

@@ -1,5 +1,6 @@
 <?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
-apixEditStatic('home','Производство и адрес');
+apixEditStatic('home','Главная и реквизиты');
+apixHomeArea('factory','Производство, ткани и услуги');
 ?>
 <section class="block" id="factory">
 <h2><?=apixSetting('FACTORY_TITLE')?></h2>

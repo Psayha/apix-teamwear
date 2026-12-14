@@ -23,10 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  // Keep the editable line breaks except for the short opening phrase.
-  const firstBreak = document.querySelector('.hero .slogan br');
-  if (firstBreak?.previousSibling?.textContent.trim()==='ФОРМА,') firstBreak.replaceWith(' ');
-
   document.querySelectorAll('[data-gallery]').forEach(gallery => {
     const button = gallery.querySelector('.view-toggle');
     if (!button) return;

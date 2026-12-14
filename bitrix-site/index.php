@@ -5,25 +5,16 @@ $APPLICATION->SetPageProperty('description', 'APIX шьёт игровую и т
 $APPLICATION->AddHeadString('<link rel="canonical" href="https://apixsport.ru/">', true);
 $APPLICATION->AddHeadString('<script type="application/ld+json">'.json_encode([
     '@context'=>'https://schema.org', '@type'=>'Organization', '@id'=>'https://apixsport.ru/#organization',
-    'name'=>'APIX', 'url'=>'https://apixsport.ru/', 'telephone'=>'+79373888933',
-    'address'=>['@type'=>'PostalAddress', 'addressCountry'=>'RU', 'addressLocality'=>'Чебоксары', 'streetAddress'=>'проспект Мира, 62г'],
-    'sameAs'=>['https://vk.ru/apix21']
-], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).'</script>', true);
+    'name'=>'APIX', 'url'=>'https://apixsport.ru/', 'telephone'=>apixPhone(true),
+    'address'=>['@type'=>'PostalAddress', 'addressCountry'=>'RU', 'addressLocality'=>'Чебоксары', 'streetAddress'=>preg_replace('/^Чебоксары,\s*/u','',apixStatic()['WORK_ADDRESS'] ?? '')],
+    'sameAs'=>[apixVk()]
+], JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).'</script>', true);
 ?>
-<?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
-    "AREA_FILE_SHOW" => "file",
-    "PATH" => "/include/apix/hero.php",
-], false); ?>
+<?php require __DIR__.'/local/apix/home-hero.php'; ?>
 <?php require __DIR__.'/local/apix/home-pages.php'; require __DIR__.'/local/apix/home-sports.php'; ?>
 <?php require __DIR__.'/local/apix/home-catalog.php'; ?>
-<?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
-    "AREA_FILE_SHOW" => "file",
-    "PATH" => "/include/apix/cases.php",
-], false); ?>
-<?php $APPLICATION->IncludeComponent("bitrix:main.include", "", [
-    "AREA_FILE_SHOW" => "file",
-    "PATH" => "/include/apix/work.php",
-], false); ?>
+<?php require __DIR__.'/local/apix/home-cases.php'; ?>
+<?php require __DIR__.'/local/apix/home-work.php'; ?>
 <?php
     require __DIR__.'/local/apix/workshop.php';
     require __DIR__.'/local/apix/plans.php';

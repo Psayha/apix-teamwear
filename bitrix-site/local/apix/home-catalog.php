@@ -3,7 +3,7 @@
 <?php if ($homePages['clothes']):
 require_once __DIR__.'/collection-media.php';
 $GLOBALS['apixHomeClothesFilter']=['PROPERTY_PAGES'=>array_keys($homePages['clothes'])]; ?>
-<h2>Пошив спортивной одежды</h2>
+<h2<?=apixBlockArea('clothes','Заголовок и кнопка')?>><?=apixCopy('clothes')?></h2>
 <?php if (array_keys($homePages['sport'])!==array_keys($homePages['clothes'])): ?>
 <div class="filters">
 <button type="button" class="filter" aria-pressed="true">Все</button>
@@ -18,11 +18,11 @@ $GLOBALS['apixHomeClothesFilter']=['PROPERTY_PAGES'=>array_keys($homePages['clot
     "INCLUDE_IBLOCK_INTO_CHAIN" => "N", "CACHE_TYPE" => "A", "CACHE_TIME" => 3600, "CACHE_GROUPS" => "Y",
     "DISPLAY_BOTTOM_PAGER" => "N", "APIX_KIND" => "collection"
 ], false); ?>
-<a href="/catalog/" class="bento-all"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h10v10H3zM19 3h10v10H19zM3 19h10v10H3zM19 19h10v10H19z"/></svg><span>Перейти<br>в каталог</span></a></div>
+<a href="/catalog/" class="bento-all"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h10v10H3zM19 3h10v10H19zM3 19h10v10H3zM19 19h10v10H19z"/></svg><span><?=preg_replace('/ /','<br>',apixCopy('clothes','CTA'),1)?></span></a></div>
 <?php endif; ?>
 <?php if ($homePages['directions']): ?><div class="assort-box">
-<div class="assort-head">
-<div><small>Полный ассортимент</small>
-<h3>Все направления пошива</h3></div>
-<p>Шьём по вашим лекалам или подбираем готовую посадку</p></div>
+<div class="assort-head"<?=apixBlockArea('directions','Текст направлений')?>>
+<div><small><?=apixCopy('directions','SECONDARY')?></small>
+<h3><?=apixCopy('directions')?></h3></div>
+<p><?=apixCopy('directions','COPY')?></p></div>
 <?php require __DIR__.'/directions.php'; ?></div><?php endif; ?></section>
