@@ -1,7 +1,7 @@
 @font-face{font-family:ApixDesk;src:url(/local/templates/apix/assets/fonts/golos/GolosText.ttf) format("truetype");font-display:swap;font-weight:400 900}
 .apix-desk{--ad-green:#005947;--ad-rule:#dde7e3;container-type:inline-size;background:#fff;color:#172c26;font:400 14px/1.5 ApixDesk,Arial,sans-serif;font-variant-numeric:tabular-nums;padding:clamp(12px,2vw,30px);text-align:left}
 .apix-desk *{box-sizing:border-box}
-.apix-desk a,.apix-desk a:visited{color:var(--ad-green);text-decoration:none;font:inherit;font-weight:550}
+div.apix-desk a:any-link{color:var(--ad-green)!important;text-decoration:none;font:inherit;font-weight:550}
 .apix-desk a:hover,.apix-desk summary:hover{text-decoration:underline;text-underline-offset:3px}
 .apix-desk :is(a,summary):focus-visible{outline:2px solid #08795e;outline-offset:2px}
 .apix-desk .ad-brand,.apix-desk .ad-row,.apix-desk .ad-list,.apix-desk .ad-footer,.apix-desk .ad-today{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -18,8 +18,8 @@
 .apix-desk .ad-actions a{display:flex;align-items:center;gap:12px;padding:14px;min-height:72px;background:#edf5f1;border-radius:4px;line-height:1.3}
 .apix-desk .ad-actions svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .apix-desk .ad-actions a:hover{background:#dceee6;text-decoration:none}
-.apix-desk .ad-actions a:first-child{background:var(--ad-green);color:white;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%)}
-.apix-desk .ad-actions a:first-child:hover{background:#003e32}
+div.apix-desk .ad-actions a:first-child{background:var(--ad-green);color:white!important;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%)}
+div.apix-desk .ad-actions a:first-child:hover{background:#003e32}
 .apix-desk .ad-actions a:first-child:focus-visible{box-shadow:inset 0 0 0 3px #76cca7}
 .apix-desk .ad-today{padding:9px 20px;background:#143a31;color:white;font-size:16px;border-radius:4px}
 .apix-desk .ad-today strong{font-size:32px;font-weight:600}
