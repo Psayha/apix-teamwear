@@ -16,7 +16,7 @@ $GLOBALS['apixHomeClothesFilter']=['PROPERTY_PAGES'=>array_keys($homePages['clot
     "FIELD_CODE" => ["CODE", "PREVIEW_PICTURE", "DETAIL_PICTURE"], "PROPERTY_CODE" => ["SPORT", "CAPTION", "PAGES"],
     "SET_TITLE" => "N", "SET_BROWSER_TITLE" => "N", "SET_META_DESCRIPTION" => "N", "SET_META_KEYWORDS" => "N",
     "INCLUDE_IBLOCK_INTO_CHAIN" => "N", "CACHE_TYPE" => "A", "CACHE_TIME" => 3600, "CACHE_GROUPS" => "Y",
-    "DISPLAY_BOTTOM_PAGER" => "N", "APIX_KIND" => "collection"
+    "DISPLAY_BOTTOM_PAGER" => "N", "APIX_THUMBS" => "Y", "APIX_KIND" => "collection"
 ], false); ?>
 <a href="/catalog/" class="bento-all"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h10v10H3zM19 3h10v10H19zM3 19h10v10H3zM19 19h10v10H19z"/></svg><span><?=preg_replace('/ /','<br>',apixCopy('clothes','CTA'),1)?></span></a></div>
 <?php endif; ?>

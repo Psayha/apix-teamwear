@@ -23,7 +23,9 @@ apixHomeArea('apix_info','Изменить меню'); ?>
         <div class="panel-top"><a href="/catalog/">Весь каталог</a><button type="button" aria-label="Закрыть каталог">×</button></div>
         <div class="panel-links"><?php foreach (['sports'=>'По видам спорта','items'=>'По типу изделия','models'=>'Модели'] as $group=>$label): ?>
             <div class="panel-<?=$group?>"><strong><?=$label?></strong><div><?php apixNavLinks($apixMenu[$group]); ?></div></div>
-        <?php endforeach; ?></div>
+        <?php endforeach; ?>
+        <?php if (apixGuideLinks()): ?><div class="panel-guides"><strong>Услуги и материалы</strong><div><?php apixNavLinks(apixGuideLinks()); ?></div></div><?php endif; ?>
+        </div>
         <p hidden role="status">Ничего не нашли. Попробуйте другое название или откройте весь каталог.</p>
     </div>
 </header>

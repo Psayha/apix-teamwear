@@ -1,4 +1,5 @@
 <?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
+require_once __DIR__.'/home-thumbs.php';
 apixEditStatic('home','Главная и реквизиты');
 apixHomeArea('factory','Производство, ткани и услуги');
 ?>
@@ -12,8 +13,11 @@ apixHomeArea('factory','Производство, ткани и услуги');
     </dl></div>
     <div class="atelier">
         <?php foreach (['FACTORY_PHOTO'=>['atelier','Пошив игровой формы'],'PRINT_PHOTO'=>['number','Номер на ткани']] as $field=>[$file,$alt]):
-            $src=CFile::GetPath((int)(apixStatic()[$field] ?? 0)) ?: SITE_TEMPLATE_PATH.'/team-wall/media/'.$file.'.webp'; ?>
-            <img src="<?=htmlspecialcharsbx($src)?>" alt="<?=$alt?>" loading="lazy" width="640" height="800">
+            $id=(int)(apixStatic()[$field] ?? 0);
+            $picture=($id?CFile::GetFileArray($id):false) ?: 0;
+            [$w,$h]=$picture?[$picture['WIDTH'],$picture['HEIGHT']]:($file==='atelier'?[1200,800]:[347,319]);
+            $sizes=$file==='atelier'?'(max-width:650px) 82vw, min(42vw, 640px)':'(max-width:650px) 36vw, min(18vw, 280px)'; ?>
+            <img <?=apixThumb($picture,$sizes,'/team-wall/media/'.$file.'.webp')?> alt="<?=$alt?>" loading="lazy" width="<?=(int)$w?>" height="<?=(int)$h?>">
         <?php endforeach; ?>
     </div>
 </div>

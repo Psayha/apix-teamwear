@@ -188,3 +188,16 @@ body.apix-site:has(.apix-header [aria-expanded=true]) .cookie-note {display:none
 }
 
 .apix-site .apix-editor-note {margin:24px 0;padding:16px;border:1px dashed #81a99e;color:#005947;font-size:15px}
+
+/* Links share the published titles of the corresponding Bitrix pages. */
+.panel-links .panel-guides {grid-column:1/-1}
+.panel-guides>div,.footer-guides {display:flex;flex-wrap:wrap;gap:4px 28px}
+.footer-guides {border-top:1px solid var(--rule);padding-block:18px;font-size:15px;font-weight:550}
+.footer-guides a {padding-block:6px}
+@media(min-width:961px) and (max-width:1180px) {
+  .utility-bar,.utility-bar>div {gap:14px}
+}
+@media(max-width:740px) {
+  .panel-links .panel-guides>div,.footer-guides {display:grid;grid-template-columns:1fr;gap:0}
+  .footer-guides a {padding-block:12px}
+}

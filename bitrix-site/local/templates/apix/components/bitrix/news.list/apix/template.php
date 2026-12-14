@@ -1,6 +1,7 @@
 <?php
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) { die(); }
 $this->setFrameMode(true);
+if (($arParams['APIX_THUMBS'] ?? '')==='Y') require_once $_SERVER['DOCUMENT_ROOT'].'/local/apix/home-thumbs.php';
 foreach ($arResult['ITEMS'] as $item):
     $id = (int)$item['ID'];
     $this->AddEditAction($id, $item['EDIT_LINK'], CIBlock::GetArrayByID($item['IBLOCK_ID'], 'ELEMENT_EDIT'));
@@ -20,8 +21,11 @@ foreach ($arResult['ITEMS'] as $item):
 ], $href, false, $item['CODE']==='hockey', true); ?>
 <h3><a href="<?= $href ?>"><?= $name ?></a></h3>
 <small><?= $sport ?></small></article>
-<?php elseif ($arParams['APIX_KIND'] === 'cases'): ?>
-<a class="case" id="<?= $this->GetEditAreaId($id) ?>" href="<?= $href ?>"><img src="<?= $image ?>" alt="<?= $name ?>" loading="lazy" width="640" height="800">
+<?php elseif ($arParams['APIX_KIND'] === 'cases'):
+    $thumb=($arParams['APIX_THUMBS'] ?? '')==='Y' && $image
+        ? apixThumb((int)$item['PREVIEW_PICTURE']['ID'],'(max-width:650px) 78vw, min(38vw, 520px)')
+        : 'src="'.$image.'"'; ?>
+<a class="case" id="<?= $this->GetEditAreaId($id) ?>" href="<?= $href ?>"><img <?=$thumb?> alt="<?= $name ?>" loading="lazy" width="640" height="800">
 <div><small><?= $sport ?> / Фото APIX</small><h3><?= $name ?></h3></div></a>
 <?php else:
     $caption = htmlspecialcharsbx((string)$item['PROPERTIES']['CAPTION']['~VALUE']);

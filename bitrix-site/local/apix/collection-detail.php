@@ -38,6 +38,9 @@ $mapped=!empty($entry['V2_PHOTO_ID']) && $entry['V2_PHOTO_ID']==$entry['PREVIEW_
         <div class="model-actions">
             <?php collectionCTA($cta,$kind==='cases'?'Кейс':'Первый экран',$entry,$kind); ?>
             <?php if ($showSketch): ?><a href="#try" class="text-action">Примерить номер</a><?php endif; ?>
+            <?php if ($kind==='product' && isset(apixGuideLinks()['/sizes/'])): ?>
+                <a class="text-action" href="/sizes/"><?=htmlspecialcharsbx(apixGuideLinks()['/sizes/'])?></a>
+            <?php endif; ?>
             <?php if ($kind==='cases' && preg_match('~^/product/[a-z0-9-]+/$~D',$related)): ?>
                 <a class="text-action" href="<?=htmlspecialcharsbx($related)?>">Посмотреть изделие</a>
             <?php endif; ?>

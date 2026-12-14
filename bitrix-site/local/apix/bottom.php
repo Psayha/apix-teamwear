@@ -11,6 +11,9 @@ apixHomeArea('apix_footer','Контакты и меню'); ?>
     <div><b><?=apixCopy('footer','COPY')?></b><?php apixNavLinks($menu['sports']); ?></div>
     <div class="footer-items"><b><a href="/catalog/"><?=apixCopy('footer','SECONDARY')?></a></b><div><?php apixNavLinks($menu['items']); ?></div></div>
 </div>
+<?php if ($footerGuides=array_diff_key(apixGuideLinks(),apixInfoLinks())): ?>
+<nav class="footer-guides" aria-label="Услуги APIX"><?php apixNavLinks($footerGuides); ?></nav>
+<?php endif; ?>
 <div class="footer-law"><span>© <?=date('Y')?> APIX</span><?php apixNavLinks(apixDocuments()); ?><button type="button" data-privacy-settings><?=apixCopy('cookies')?></button></div>
 </footer>
 <aside class="cookie-note"<?=apixBlockArea('cookies','Текст уведомления')?> aria-label="<?=apixCopy('cookies')?>" hidden>

@@ -8,7 +8,7 @@ global $USER;
 if (!$USER || !$USER->IsAuthorized() || !Loader::includeModule('iblock')) return;
 
 $sections = ['catalog'=>'Изделия', 'pages'=>'Страницы каталога', 'cases'=>'Кейсы',
-    'plans'=>'Комплекты', 'reviews'=>'Отзывы', 'blocks'=>'Блоки главной', 'static'=>'Страницы и контакты'];
+    'plans'=>'Комплекты', 'reviews'=>'Отзывы', 'blocks'=>'Блоки главной', 'static'=>'Страницы и контакты', 'blog'=>'Статьи блога'];
 $ids = [];
 $canWrite = [];
 foreach ($sections + ['requests'=>'Заявки'] as $key=>$name) {

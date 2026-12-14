@@ -3,6 +3,7 @@ use Bitrix\Main\Config\Option;
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 \Bitrix\Main\Loader::includeModule('iblock');
 require_once __DIR__.'/editor.php';
+require_once __DIR__.'/guide-links.php';
 function apixStatic(string $code='home'): array {
     static $cache=[];
     if (isset($cache[$code])) return $cache[$code];
@@ -76,8 +77,8 @@ function apixInfoLinks() {
     foreach (apixPairs('INFO_LINKS') as [$name,$path]) {
         if (preg_match('~^/(?!/)[a-zA-Z0-9_/#-]*$~D',$path)) $links[$path]=$name;
     }
-    if ($links) return $links;
-    return ['/production/'=>'Производство','/cases/'=>'Наши работы','/prices/'=>'Комплекты и расчёт','/#work'=>'Как заказать','/contacts/'=>'Контакты'];
+    if (!$links) $links=['/production/'=>'Производство','/cases/'=>'Наши работы','/prices/'=>'Комплекты и расчёт','/#work'=>'Как заказать','/contacts/'=>'Контакты'];
+    return $links + array_intersect_key(apixGuideLinks(),['/sizes/'=>true,'/blog/'=>true]);
 }
 function apixDocuments() {
     return ['/details/'=>'Реквизиты','/privacy/'=>'Политика обработки данных','/consent/'=>'Согласие на обработку данных','/cookies/'=>'Файлы cookie'];

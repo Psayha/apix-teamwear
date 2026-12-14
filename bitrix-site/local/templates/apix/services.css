@@ -1,0 +1,51 @@
+.guide-hero {display:grid;align-items:center;gap:clamp(24px,4vw,60px)}
+.guide-hero>* {min-width:0}
+.guide-hero:has(.guide-photo) {grid-template-columns:1fr 1.06fr}
+.guide-printing .guide-hero:has(.guide-photo),.guide-sizes .guide-hero:has(.guide-photo) {grid-template-columns:1.55fr 1fr}
+.guide .guide-photo {background:#eff5f1;clip-path:var(--cut);overflow:hidden;aspect-ratio:1.57}
+.guide-photo img {display:block;width:100%;height:100%;object-fit:cover}
+.guide-printing .guide-photo {aspect-ratio:1.28}
+.guide-sizes .guide-photo {padding:5%;aspect-ratio:1.46}
+.guide-sizes .guide-photo img {object-fit:contain}
+.guide-links {display:flex;flex-wrap:wrap;gap:0 clamp(16px,3vw,40px);margin-top:32px;padding:8px 0;border-block:1px solid var(--edge)}
+.guide-links a {display:inline-flex;align-items:center;min-height:44px;font-weight:550;color:var(--forest);overflow-wrap:anywhere}
+body.apix-site main .guide-links a:hover {text-decoration:underline;text-underline-offset:5px}
+.guide .guide-body,.guide .guide-chart {margin-top:var(--gap)}
+.guide-notes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(20px,3vw,56px);margin:28px 0 0}
+.guide-notes div {border-top:1px solid var(--edge);padding-top:18px}
+.guide-notes dt {font-size:clamp(20px,1.7vw,25px);font-weight:620;letter-spacing:-.02em;line-height:1.2}
+.guide-notes dd {line-height:1.55;color:#41534d;margin:12px 0 0}
+.guide .collection-total {clip-path:var(--cut)}
+.guide .collection-total p {flex:1 1 36ch;margin:0;font-size:clamp(16px,1.3vw,19px)}
+.guide table {width:100%;border-collapse:collapse;text-align:left;line-height:1.55}
+.guide td,.guide th {border-bottom:1px solid var(--edge);padding:16px}
+.guide th {font-weight:600}
+.guide td {color:#41534d}
+.guide .guide-chart {overflow-x:auto}
+.guide-chart thead {background:#eff5f1}
+.guide-chart tbody th {position:sticky;left:0;background:white}
+.guide-measures th {width:30%;vertical-align:top}
+.guide-measures td,.guide-measures th {padding:18px 16px 18px 0;border-top:1px solid var(--edge)}
+.guide-measures td {padding-right:0}
+@media(min-width:901px) {
+    .guide-sewing .guide-body,.guide-sizes .guide-body {display:grid;grid-template-columns:1fr 1.7fr;gap:var(--gap);align-items:start}
+    .guide-sewing .guide-body h2,.guide-sizes .guide-body h2 {max-width:14ch}
+    .guide-sewing .guide-notes {display:block;margin:0}
+    .guide-sewing .guide-notes div+div {margin-top:24px}
+    .guide-body>:only-child {grid-column:1/-1}
+}
+@media(max-width:900px) {
+    .guide .guide-hero:has(.guide-photo) {grid-template-columns:minmax(0,1fr)}
+    .guide .guide-photo {aspect-ratio:1.7;max-height:360px}
+    .guide-printing .guide-photo img {object-position:center 36%}
+    .guide .guide-links {margin-top:18px;font-size:15px}
+    .guide .guide-notes {grid-template-columns:minmax(0,1fr);margin-top:20px}
+    .guide-measures {margin-top:20px}
+}
+@media(max-width:520px) {
+    .guide .guide-photo {max-height:225px}
+    .guide .guide-measures {font-size:14px;table-layout:fixed;overflow-wrap:anywhere}
+    .guide .guide-measures th {width:33%;padding-right:10px}
+    .guide .collection-total {padding:22px}
+    .guide .collection-total .btn {width:100%}
+}

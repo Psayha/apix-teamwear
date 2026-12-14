@@ -1,6 +1,7 @@
 <?php
 use Bitrix\Main\Config\Option;
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
+require_once __DIR__.'/home-thumbs.php';
 \Bitrix\Main\Loader::includeModule('iblock');
 $homePages=['sport'=>[],'clothes'=>[],'directions'=>[]];
 $pagesId=(int)Option::get('main','apix_pages_id');

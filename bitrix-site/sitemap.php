@@ -8,8 +8,12 @@ if (!\Bitrix\Main\Loader::includeModule('iblock')) {
     http_response_code(503);
     exit;
 }
-$routes = ['/', '/catalog/', '/cases/', '/production/', '/prices/', '/contacts/'];
-foreach (['catalog'=>'pages', 'product'=>'catalog', 'cases'=>'cases'] as $prefix=>$source) {
+require_once __DIR__.'/local/apix/guide-links.php';
+$guides = apixGuideLinks();
+$routes = array_merge(['/', '/catalog/', '/cases/', '/production/', '/prices/', '/contacts/'],array_keys($guides));
+$sources = ['catalog'=>'pages', 'product'=>'catalog', 'cases'=>'cases'];
+if (isset($guides['/blog/'])) $sources['blog']='blog';
+foreach ($sources as $prefix=>$source) {
     $id = (int)Option::get('main', 'apix_'.$source.'_id');
     if (!$id) {
         http_response_code(503);

@@ -30,11 +30,12 @@ if (document.querySelector('.hero .wall')) {
   const tile = document.querySelector('.tile[data-next-photo]');
   if (tile) {
     const photo = tile.querySelector('img'), label = tile.querySelector('.tag');
-    const original = {src:photo.src, label:label.textContent};
+    const original = {src:photo.src, srcset:photo.srcset, label:label.textContent};
     let alternate = false;
     setInterval(() => {
       if (document.hidden || gallery.open || matchMedia('(prefers-reduced-motion:reduce)').matches || tile.matches(':hover,:focus')) return;
       alternate = !alternate;
+      photo.srcset = alternate ? tile.dataset.nextSet || '' : original.srcset;
       photo.src = alternate ? tile.dataset.nextPhoto : original.src;
       label.textContent = alternate ? tile.dataset.nextLabel : original.label;
       photo.animate([{opacity:.3},{opacity:1}],400);

@@ -1,6 +1,7 @@
 <?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED!==true) exit;
 $this->setFrameMode(true);
 if (!$arResult['ITEMS']) return;
+require_once $_SERVER['DOCUMENT_ROOT'].'/local/apix/home-thumbs.php';
 ?>
 <div class="prices">
 <?php foreach ($arResult['ITEMS'] as $item):
@@ -12,10 +13,13 @@ if (!$arResult['ITEMS']) return;
 ?>
 <article id="<?=$this->GetEditAreaId($item['ID'])?>">
     <?php if (!$picture && $item['CODE']==='training'): ?>
-        <div class="kit-photo kit-set"><img src="<?=SITE_TEMPLATE_PATH?>/team-wall/media/kit-jersey.webp" loading="lazy" alt="Футболка"><img src="<?=SITE_TEMPLATE_PATH?>/team-wall/media/kit-shorts.webp" loading="lazy" alt="Шорты"></div>
+        <div class="kit-photo kit-set">
+            <img <?=apixThumb(0,'(max-width:650px) 34vw, min(11vw, 165px)','/team-wall/media/kit-jersey.webp')?> width="461" height="580" loading="lazy" alt="Футболка">
+            <img <?=apixThumb(0,'(max-width:650px) 39vw, min(13vw, 188px)','/team-wall/media/kit-shorts.webp')?> width="540" height="570" loading="lazy" alt="Шорты">
+        </div>
     <?php else:
-        $picture=$picture ?: SITE_TEMPLATE_PATH.'/team-wall/media/'.($item['CODE']==='game'?'court':'back').'.webp'; ?>
-        <img class="kit-photo" src="<?=htmlspecialcharsbx($picture)?>" width="640" height="420" loading="lazy" alt="<?=$name?>">
+        $fallback='/team-wall/media/'.($item['CODE']==='game'?'court':'back').'.webp'; ?>
+        <img class="kit-photo" <?=apixThumb((int)($item['PREVIEW_PICTURE']['ID'] ?? 0),'(max-width:650px) 92vw, min(30vw, 462px)',$fallback)?> width="640" height="420" loading="lazy" alt="<?=$name?>">
     <?php endif; ?>
     <small>Комплект</small><h3><?=$name?></h3>
     <?php if (!empty($item['~PREVIEW_TEXT'])): ?><p><?=htmlspecialcharsbx($item['~PREVIEW_TEXT'])?></p><?php endif; ?>

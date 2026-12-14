@@ -7,5 +7,5 @@
     "FIELD_CODE" => ["CODE", "PREVIEW_PICTURE", "DETAIL_PICTURE"], "PROPERTY_CODE" => ["SPORT", "CAPTION"],
     "SET_TITLE" => "N", "SET_BROWSER_TITLE" => "N", "SET_META_DESCRIPTION" => "N", "SET_META_KEYWORDS" => "N",
     "INCLUDE_IBLOCK_INTO_CHAIN" => "N", "CACHE_TYPE" => "A", "CACHE_TIME" => 3600, "CACHE_GROUPS" => "Y",
-    "DISPLAY_BOTTOM_PAGER" => "N", "APIX_KIND" => "cases"
+    "DISPLAY_BOTTOM_PAGER" => "N", "APIX_THUMBS" => "Y", "APIX_KIND" => "cases"
 ], false); ?></div></section>

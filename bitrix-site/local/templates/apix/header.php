@@ -4,6 +4,8 @@
 <head>
   <meta charset="<?= LANG_CHARSET ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="<?=SITE_TEMPLATE_PATH?>/assets/fonts/golos/GolosText.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="<?=SITE_TEMPLATE_PATH?>/assets/fonts/exo2/italic.woff2">
   <title><?php $APPLICATION->ShowTitle(); ?></title>
   <?php
   \Bitrix\Main\Page\Asset::getInstance()->addJs(SITE_TEMPLATE_PATH.'/script.js');
@@ -26,7 +28,7 @@
 <?php
 // Public scripts left by the installation wizard also load the site header.
 $publicPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-if (!defined('APIX_ERROR_PAGE') && !preg_match('~^/(?:$|index\.php$|(?:catalog|product|cases|contacts|prices|production|privacy|cookies|consent|details|bitrix)(?:/|$))~D', (string)$publicPath)) {
+if (!defined('APIX_ERROR_PAGE') && !preg_match('~^/(?:$|index\.php$|(?:catalog|product|cases|contacts|prices|production|privacy|cookies|consent|details|teamwear|sewing|printing|sizes|blog|bitrix)(?:/|$))~D', (string)$publicPath)) {
     require $_SERVER['DOCUMENT_ROOT'].'/local/apix/not-found.php';
     require $_SERVER['DOCUMENT_ROOT'].'/bitrix/footer.php';
     exit;
