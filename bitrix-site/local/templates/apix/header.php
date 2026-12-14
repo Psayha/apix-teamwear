@@ -20,6 +20,9 @@
   }
   $APPLICATION->ShowHead();
   ?>
+  <link rel="icon" href="/favicon.ico?v=apix1" sizes="16x16 32x32 48x48 64x64">
+  <link rel="icon" type="image/svg+xml" href="<?=SITE_TEMPLATE_PATH?>/assets/apix-mark.svg" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="<?=SITE_TEMPLATE_PATH?>/assets/apix-touch.png">
 </head>
 <body class="apix-site">
 <div id="panel"><?php $APPLICATION->ShowPanel(); ?></div>
