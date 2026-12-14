@@ -77,7 +77,7 @@ function apixInfoLinks() {
         if (preg_match('~^/(?!/)[a-zA-Z0-9_/#-]*$~D',$path)) $links[$path]=$name;
     }
     if ($links) return $links;
-    return ['/production/'=>'Производство','/cases/'=>'Наши работы','/prices/'=>'Стоимость','/#work'=>'Как заказать','/contacts/'=>'Контакты'];
+    return ['/production/'=>'Производство','/cases/'=>'Наши работы','/prices/'=>'Комплекты и расчёт','/#work'=>'Как заказать','/contacts/'=>'Контакты'];
 }
 function apixDocuments() {
     return ['/details/'=>'Реквизиты','/privacy/'=>'Политика обработки данных','/consent/'=>'Согласие на обработку данных','/cookies/'=>'Файлы cookie'];

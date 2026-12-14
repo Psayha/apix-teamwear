@@ -142,6 +142,10 @@
 .apix-site #order-modal form .agree input {accent-color:#005947;margin-left:0}
 .apix-site #order-modal form output:empty {display:none}
 .apix-site #order-modal .quote-conflict {color:#85382a}
+.apix-site #order-modal .quote-quantity {margin-top:-6px}
+.apix-site #order-modal .quote-quantity p {margin:0;color:#85382a;font-size:14px;line-height:1.4}
+.apix-site #order-modal .quote-quantity button {float:none;margin:0;min-height:44px;font-size:15px}
+.apix-site #order-modal form input[name=quantity][aria-invalid=true] {border-color:#a44c37}
 .apix-site #order-modal form label {min-width:0}
 .apix-site #order-modal form input[type=file] {max-width:100%}
 .apix-site .mobile-quote {bottom:calc(12px + env(safe-area-inset-bottom))}

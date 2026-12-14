@@ -2,7 +2,7 @@
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) exit;
 require_once __DIR__.'/faq.php';
 $related=$entry['V2_RELATED'];
-$links=['/production/'=>'О производстве','/prices/'=>'Стоимость пошива','/cases/'=>'Работы APIX','/cases/ice/'=>'Свитер в деталях','/cases/club/'=>'Футболка с орнаментом','/cases/court/'=>'Баскетбол в клубных цветах'];
+$links=['/production/'=>'О производстве','/prices/'=>'Комплекты и расчёт','/cases/'=>'Работы APIX','/cases/ice/'=>'Свитер в деталях','/cases/club/'=>'Футболка с орнаментом','/cases/court/'=>'Баскетбол в клубных цветах'];
 foreach ($pages as $code=>$row) $links['/catalog/'.$code.'/']=$row['NAME'];
 $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
 ?>

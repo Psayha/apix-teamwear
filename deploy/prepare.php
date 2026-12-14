@@ -48,6 +48,7 @@ require __DIR__.'/model-content.php';
 require __DIR__.'/storefront.php';
 require __DIR__.'/pairs.php';
 require __DIR__.'/home-editor.php';
+require __DIR__.'/plans-label.php';
 if (Option::get('main', 'apix_page_picker_v1') !== 'Y') {
     $catalogId = (int)Option::get('main', 'apix_catalog_id');
     $property = CIBlockProperty::GetList([], ['IBLOCK_ID'=>$catalogId, 'CODE'=>'PAGES'])->Fetch();

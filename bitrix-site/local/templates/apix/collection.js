@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const summary = page?.querySelector('[data-selection]');
   const players = new Intl.PluralRules('ru');
   function countText(value) {
-    if (!value) return '';
+    if (!value || !validSize(value)) return '';
     return value+' '+({one:'игрок',few:'игрока',many:'игроков'}[players.select(+value)] || 'игроков');
   }
   function showBrief() {
@@ -144,7 +144,9 @@ document.addEventListener('DOMContentLoaded', () => {
     summary.textContent = [quick.dataset.request,...(options.length ? options : ['Цвет и номер можно выбрать позже'])].join(' · ');
     try { sessionStorage.setItem(storageKey,JSON.stringify([color,number.value,quantity])); } catch {}
   }
-  function validSize(value) { return !value || /^[1-9][0-9]{0,5}$/.test(value); }
+  const sizePattern = '[1-9][0-9]{0,5}';
+  const sizeRegex = new RegExp('^'+sizePattern+'$');
+  function validSize(value) { return !value || sizeRegex.test(value); }
   function recordChange(action) {
     if (!previewTracked) track('preview_change',{action});
     previewTracked = true;
@@ -205,13 +207,40 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSport();
   };
   fields.sport.addEventListener('change',updateSport);
-  fields.quantity.addEventListener('input', () => {
-    if (preview && fields.reference.value===quick.dataset.reference && validSize(fields.quantity.value)) {
-      size.value = fields.quantity.value;
-      renderDesign();
+  // Keep the original value visible for correction, including pasted decimals.
+  const quantity = fields.quantity;
+  quantity.type = 'text';
+  quantity.inputMode = 'numeric';
+  quantity.pattern = sizePattern;
+  const label = quantity.closest('label');
+  const position = document.createComment('quantity');
+  label.before(position);
+  const recovery = document.createElement('div');
+  recovery.className = 'quote-quantity';
+  recovery.hidden = true;
+  recovery.innerHTML = '<p id="quantity-error" role="alert">Введите целое число от 1 до 999 999.</p><button type="button" class="text-action">Продолжить без количества</button>';
+  label.after(recovery);
+  function updateQuantity() {
+    const invalid = !validSize(quantity.value);
+    recovery.hidden = !invalid;
+    quantity.setAttribute('aria-invalid',String(invalid));
+    if (invalid) quantity.setAttribute('aria-describedby','quantity-error');
+    else quantity.removeAttribute('aria-describedby');
+  }
+  quantity.addEventListener('input', () => {
+    updateQuantity();
+    if (preview && fields.reference.value===quick.dataset.reference && validSize(quantity.value)) {
+      size.value = quantity.value;
+      size.dispatchEvent(new Event('input'));
     }
     showBrief();
   });
+  recovery.querySelector('button').onclick = () => {
+    quantity.value = '';
+    quantity.dispatchEvent(new Event('input',{bubbles:true}));
+    position.after(label,recovery);
+    fields.tel.focus();
+  };
   change.onclick = () => {
     if (preview && fields.reference.value===quick.dataset.reference) {
       dialog.close();
@@ -224,12 +253,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   form.addEventListener('quote:prepare', event => {
     const link = event.detail;
-    if (preview && !validSize(size.value)) {
-      event.preventDefault();
-      preview.querySelector('.jersey-error').textContent = 'Укажите целое количество игроков от 1 до 999999 или очистите поле.';
-      size.focus();
-      return;
-    }
     source = link.dataset.origin || (link.closest('header') ? 'Шапка' : link.dataset.plan ? 'Комплект' : fields.source.value);
     fields.source.value = source;
     if (product && fields.reference.value===quick.dataset.reference) fields.subject.value = quick.dataset.request;
@@ -249,7 +272,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     originalSport = fields.sport.value;
     updateSport();
-    if (previousContext && fields.quantity.value && !fields.quantity.checkValidity()) form.querySelector('details').open = true;
+    updateQuantity();
+    if (recovery.hidden) position.after(label,recovery);
+    else form.prepend(label,recovery);
   });
   form.addEventListener('quote:stage',event => {
     const {stage,reason} = event.detail;

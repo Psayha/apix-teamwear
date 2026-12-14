@@ -8,7 +8,7 @@ $parts = explode('/', trim($path,'/'));
 $slug = $parts[1] ?? '';
 $catalog = (int)Option::get('main','apix_catalog_id');
 $cases = (int)Option::get('main','apix_cases_id');
-$titles = ['catalog'=>'Каталог спортивной одежды','production'=>'Производство спортивной формы','contacts'=>'Контакты APIX','prices'=>'Стоимость пошива спортивной формы','cases'=>'Наши работы'];
+$titles = ['catalog'=>'Каталог спортивной одежды','production'=>'Производство спортивной формы','contacts'=>'Контакты APIX','prices'=>'Расчёт стоимости пошива спортивной формы','cases'=>'Наши работы'];
 $title = $titles[$kind] ?? '';
 $description = ['catalog'=>'Выберите экипировку по виду спорта или типу изделия.','prices'=>'Состав комплекта, тираж и нанесение определяют стоимость пошива.','cases'=>'Игровая и тренировочная форма в фотографиях и историях команд.','production'=>'Как в Чебоксарах шьют одежду в цветах команды.','contacts'=>'Связаться с производством APIX в Чебоксарах.'][$kind] ?? '';
 $pagesId = (int)Option::get('main','apix_pages_id');

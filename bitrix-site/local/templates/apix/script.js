@@ -106,10 +106,29 @@ caseRail?.addEventListener('wheel', event => {
 
 const modal = document.querySelector('#order-modal');
 let started = false;
+let opener;
 function trackQuote(stage, reason = '') {
   form?.dispatchEvent(new CustomEvent('quote:stage', {detail:{stage, reason}}));
 }
-modal.addEventListener('close', () => { started = false; });
+modal.addEventListener('close', () => {
+  started = false;
+  // The floating action may only become visible again after the close event.
+  const trigger = opener;
+  queueMicrotask(() => {
+    if (!modal.open && document.activeElement === document.body) trigger?.focus({preventScroll:true});
+  });
+});
+modal.addEventListener('keydown', event => {
+  if (event.key !== 'Tab' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const stops = [...modal.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')]
+    .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[hidden],[inert]') &&
+      el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+  const first = stops[0], last = stops.at(-1);
+  if (first && (document.activeElement === modal || document.activeElement === (event.shiftKey ? first : last))) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+});
 modal.querySelector('.order-close').onclick = () => modal.close();
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href="/#contact"]');
@@ -132,6 +151,7 @@ document.addEventListener('click', event => {
   form.querySelector('output').textContent = '';
   if (link.closest('.match-banner')) form.querySelector('details').open = true;
   if (!form.dispatchEvent(new CustomEvent('quote:prepare', {detail:link, cancelable:true}))) return;
+  opener = link;
   modal.showModal();
   trackQuote('open');
 });
@@ -189,6 +209,7 @@ if (form) {
           confirmed.setAttribute('role','status');
           confirmed.textContent = 'Заявка принята. Менеджер свяжется с вами по указанному телефону.';
           form.after(confirmed);
+          modal.querySelector('.order-close').focus({preventScroll:true});
           modal.addEventListener('close', () => {
             confirmed.remove();
             form.hidden = false;
