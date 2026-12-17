@@ -42,7 +42,7 @@ if ($entry['V2_ANSWER']) $description=$entry['V2_ANSWER'];
 if ($kind==='product') $title=apixProductTitle($entry,$seo);
 $APPLICATION->SetTitle($title);
 $APPLICATION->SetPageProperty('title',($seo['ELEMENT_META_TITLE'] ?? '') ?: $title.' — APIX');
-$APPLICATION->SetPageProperty('description',($seo['ELEMENT_META_DESCRIPTION'] ?? '') ?: $description);
+$APPLICATION->SetPageProperty('description', ($entry['SEO_DESCRIPTION'] ?? '') ?: ($seo['ELEMENT_META_DESCRIPTION'] ?? '') ?: $description);
 $canonical=$page ? $tree['pages'][$page['ID']]['url'] : '/'.$kind.'/'.($slug!==''?rawurlencode($slug).'/':'');
 $APPLICATION->AddHeadString('<link rel="canonical" href="https://apixsport.ru'.$canonical.'">',true);
 $crumbs = [['/', 'Главная']];

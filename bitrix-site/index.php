@@ -1,7 +1,8 @@
 <?php
 require $_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php";
-$APPLICATION->SetTitle("Пошив спортивной формы для команд в Чебоксарах — APIX");
-$APPLICATION->SetPageProperty('description', 'APIX шьёт игровую и тренировочную форму в Чебоксарах. Посмотрите изделия и работы для команд, узнайте цену и срок пошива.');
+$home = apixStatic();
+$APPLICATION->SetTitle(($home['V2_HEADLINE'] ?? '') ?: 'Пошив спортивной формы для команд в Чебоксарах — APIX');
+$APPLICATION->SetPageProperty('description', ($home['SEO_DESCRIPTION'] ?? '') ?: 'APIX шьёт игровую и тренировочную форму в Чебоксарах. Посмотрите изделия и работы для команд, узнайте цену и срок пошива.');
 $APPLICATION->AddHeadString('<link rel="canonical" href="https://apixsport.ru/">', true);
 $APPLICATION->AddHeadString('<script type="application/ld+json">'.json_encode([
     '@context'=>'https://schema.org', '@type'=>'Organization', '@id'=>'https://apixsport.ru/#organization',

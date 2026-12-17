@@ -309,3 +309,8 @@ body.apix-site .collection .tag-branch h2 a:hover {text-decoration:underline;tex
     .direction-intro.with-photo .direction-question {margin-top:20px}
     .direction-links {gap:0 20px}
 }
+
+.collection .seo-copy {margin-top:var(--gap);padding-top:clamp(24px,3vw,40px);border-top:1px solid var(--edge);overflow-wrap:anywhere}
+.collection .seo-copy h2 {max-width:34ch;font-size:clamp(26px,2.4vw,36px)}
+.collection .seo-copy p {max-width:76ch;line-height:1.65;margin:1em 0 0}
+.collection .seo-copy p:first-child {margin-top:0}

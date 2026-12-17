@@ -99,6 +99,10 @@ $cta=$entry['V2_ACTION_TEXT'] ?: 'Узнать цену и срок';
     endif;
     if (!empty($entry['DETAIL_TEXT'])) echo $entry['DETAIL_TEXT'];
 endif;
+if (!empty($entry['ID']) && $kind!=='cases') {
+    require_once __DIR__.'/seo-text.php';
+    apixSeoText($entry, $page ? 'pages' : ($kind==='product' ? 'catalog' : 'static'));
+}
 if (!empty($entry['ID'])) apixFaq($sourceBlock,$entry['ID'],$kind,$kind==='product'?'V2_FAQ':'FAQ');
 if ($kind==='product'): ?>
     <section class="collection-total" data-stage="summary">

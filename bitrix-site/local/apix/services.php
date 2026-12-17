@@ -47,8 +47,8 @@ if ($serviceCode==='sizes' && trim($service['SIZE_CHART'] ?? '')!=='') {
     }
 }
 $APPLICATION->SetTitle($title);
-$APPLICATION->SetPageProperty('title',($seo['ELEMENT_META_TITLE'] ?? '') ?: (($service['V2_HEADLINE'] ?? '') ?: $title.' — APIX'));
-$APPLICATION->SetPageProperty('description',($seo['ELEMENT_META_DESCRIPTION'] ?? '') ?: ($intro ?: $title.' — APIX'));
+$APPLICATION->SetPageProperty('title',($service['V2_HEADLINE'] ?? '') ?: ($seo['ELEMENT_META_TITLE'] ?? '') ?: $title.' — APIX');
+$APPLICATION->SetPageProperty('description',($service['SEO_DESCRIPTION'] ?? '') ?: ($seo['ELEMENT_META_DESCRIPTION'] ?? '') ?: ($intro ?: $title.' — APIX'));
 $APPLICATION->AddHeadString('<link rel="canonical" href="https://apixsport.ru'.$servicePath.'">',true);
 $APPLICATION->AddHeadString('<script type="application/ld+json">'.json_encode([
     '@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>[
@@ -131,7 +131,11 @@ apixEditArea('faq','static',$id,'Изменить вопросы и ответы
                 </div>
             <?php endif; ?>
         </div>
-        <?php apixFaq($block,$id,$serviceCode); ?>
+        <?php
+        require_once __DIR__.'/seo-text.php';
+        apixSeoText($service, 'static');
+        apixFaq($block,$id,$serviceCode);
+        ?>
     </div>
 </div>
 <?php require $_SERVER['DOCUMENT_ROOT'].'/bitrix/footer.php';

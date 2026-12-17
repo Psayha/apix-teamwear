@@ -39,8 +39,9 @@ $lead=trim(strip_tags((string)($post ? $post['PREVIEW_TEXT'] : $landing['TEXT'])
 $description=($seo['ELEMENT_META_DESCRIPTION'] ?? '') ?: ($lead ?: $title.' — APIX');
 $canonical='/blog/'.($post?$slug.'/':'');
 $origin='https://apixsport.ru';
+if (!$post) $description = ($landing['SEO_DESCRIPTION'] ?? '') ?: $description;
 $APPLICATION->SetTitle($title);
-$APPLICATION->SetPageProperty('title',($seo['ELEMENT_META_TITLE'] ?? '') ?: $title.' — APIX');
+$APPLICATION->SetPageProperty('title',(!$post ? ($landing['V2_HEADLINE'] ?? '') : '') ?: ($seo['ELEMENT_META_TITLE'] ?? '') ?: $title.' — APIX');
 $APPLICATION->SetPageProperty('description',$description);
 $APPLICATION->AddHeadString('<link rel="canonical" href="'.$origin.$canonical.'">',true);
 $crumbs=['/'=>'Главная','/blog/'=>$landing['NAME'],$canonical=>$title];

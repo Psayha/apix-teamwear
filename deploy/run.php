@@ -13,6 +13,7 @@ try {
     apixGrowthDirections();
     apixGrowthProducts();
     apixGrowthEditorial();
+    require __DIR__.'/seo.php';
     if (\Bitrix\Main\Config\Option::get('main','apix_storefront_v1') !== 'Y'
         || !(int)\Bitrix\Main\Config\Option::get('main','apix_plans_id')) {
         throw new RuntimeException('Storefront setup incomplete');
