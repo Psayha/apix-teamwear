@@ -28,15 +28,21 @@ function apixImportSeo(): void {
     }
 
     $targets = [];
-    $paths = apixCatalogTree()['paths'];
+    // The public tree filters by guest visibility. Resolve imports against Bitrix section IDs.
+    $sections = [];
+    foreach (APIX_CATALOG_ROOTS as $root) {
+        $section = CIBlockSection::GetList([], ['IBLOCK_ID'=>$blocks['pages'],'=CODE'=>$root],false,['ID'])->Fetch();
+        if (empty($section['ID'])) throw new RuntimeException('Section absent');
+        $sections[$root] = (int)$section['ID'];
+    }
     foreach ($rows as $url=>[$title,$description]) {
         $parts = explode('/', trim($url,'/'));
         if (count($parts)===1) {
             $key = 'static';
             $filter = ['=CODE'=>$parts[0] ?: 'home'];
-        } elseif (isset($paths[$url])) {
+        } elseif (isset($sections[$parts[0]])) {
             $key = 'pages';
-            $filter = ['ID'=>$paths[$url]];
+            $filter = ['=CODE'=>$parts[1], 'SECTION_ID'=>$sections[$parts[0]]];
         } else {
             $key = match ($parts[0]) { 'product'=>'catalog', 'cases'=>'cases' };
             $filter = ['=CODE'=>$parts[1]];
